@@ -1,0 +1,117 @@
+// ═══════════════════════════════════════════════════════
+// قاعدة بيانات منصة "على الله حكايتنا" التعليمية
+// Students platform: exams, lectures & summaries
+// ═══════════════════════════════════════════════════════
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ─── المستخدمون (طلبة + أدمنز) ───────────────────────────
+model User {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  name      String
+  password  String // مشفرة بـ scrypt
+  role      String    @default("STUDENT") // STUDENT | ADMIN
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  attempts  Attempt[]
+}
+
+// ─── الامتحانات ──────────────────────────────────────────
+model Exam {
+  id           String     @id @default(cuid())
+  title        String
+  subject      String
+  description  String?
+  durationMin  Int        @default(30) // المدة بالدقائق
+  maxAttempts  Int        @default(1) // عدد المحاولات المسموحة
+  published    Boolean    @default(false) // مسودة / منشور
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  questions    Question[]
+  attempts     Attempt[]
+}
+
+// ─── الأسئلة ─────────────────────────────────────────────
+// type: MCQ (اختيار من متعدد) | TRUE_FALSE (صح/خطأ) | SHORT_ANSWER (مقالي قصير)
+// options: JSON array نصي (لأن SQLite لا يدعم القوائم)
+// correctAnswer: فهرس الخيار الصحيح (MCQ/TF) أو النص النموذجي (SHORT_ANSWER)
+// يمكن فصل أكثر من إجابة مقبولة بـ | مثال: فيتامين ج|vitamin c
+model Question {
+  id            String   @id @default(cuid())
+  examId        String
+  exam          Exam     @relation(fields: [examId], references: [id], onDelete: Cascade)
+  order         Int      @default(0)
+  type          String
+  text          String
+  imageUrl      String?
+  options       String   @default("[]")
+  correctAnswer String
+  explanation   String?
+  points        Float    @default(1)
+  answers       Answer[]
+}
+
+// ─── محاولات الامتحان ────────────────────────────────────
+// status: IN_PROGRESS | SUBMITTED | EXPIRED (انتهى الوقت تلقائيًا)
+model Attempt {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  examId      String
+  exam        Exam      @relation(fields: [examId], references: [id], onDelete: Cascade)
+  startedAt   DateTime  @default(now())
+  expiresAt   DateTime // نهاية الوقت (يُفرض من السيرفر)
+  submittedAt DateTime?
+  status      String    @default("IN_PROGRESS")
+  score       Float?
+  totalPoints Float?
+  answers     Answer[]
+}
+
+// ─── إجابات الأسئلة داخل كل محاولة ───────────────────────
+model Answer {
+  id         String   @id @default(cuid())
+  attemptId  String
+  attempt    Attempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  questionId String
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  value      String? // فهرس الاختيار أو نص الإجابة
+  isCorrect  Boolean?
+  points     Float?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([attemptId, questionId])
+}
+
+// ─── المحاضرات ───────────────────────────────────────────
+// videoUrl: رابط فيديو (يوتيوب أو غيره) — pdfUrl: ملف مرفوع أو رابط خارجي (Drive وغيره)
+model Lecture {
+  id          String   @id @default(cuid())
+  title       String
+  subject     String
+  description String?
+  videoUrl    String?
+  pdfUrl      String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// ─── الملخصات ────────────────────────────────────────────
+model Summary {
+  id          String   @id @default(cuid())
+  title       String
+  subject     String
+  description String?
+  pdfUrl      String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
