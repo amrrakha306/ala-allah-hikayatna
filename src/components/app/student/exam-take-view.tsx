@@ -120,7 +120,7 @@ export function ExamTakeView({ examId }: { examId: string }) {
     };
   }, [examId]);
 
-  // ─── المؤقت ───────────────────────────────────────────
+  // ─── المؤقت ──────────────────────────────────────────
   useEffect(() => {
     if (phase !== "active") return;
     const timer = setInterval(() => {
