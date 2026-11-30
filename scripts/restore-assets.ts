@@ -4,7 +4,8 @@
 //
 // ليه؟ ملفات الصور والأيقونات وقفل الحزم كبيرة الحجم ولا يمكن
 // رفعها كنص عبر واجهة الـ API — فاتخزنت مضغوطة (gzip + base64)
-// في مجلد .assets وهذا السكريبت يرجعها مكانها ويولد الأيقونات.
+// مقسمة لأجزاء صغيرة (120 سطر لكل جزء) في مجلد .assets، وهذا
+// السكريبت يجمّع الأجزاء ويرجعها مكانها ويولد الأيقونات.
 // ═══════════════════════════════════════════════════════
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from "fs";
 import { join } from "path";
@@ -14,10 +15,20 @@ import { generateIcons } from "./generate-icons";
 const ROOT = process.cwd();
 const ASSETS = join(ROOT, ".assets");
 
-/** يقرأ ملف .b64 (سطور 76 حرف) ويفكه إلى Buffer */
-function b64FileToBuf(p: string): Buffer {
-  const raw = readFileSync(p, "utf8").replace(/\s+/g, "");
-  return Buffer.from(raw, "base64");
+/**
+ * يجمع كل أجزاء أصل واحد (مثل bun.lock.gz.b64.001 .. .NNN)
+ * بترتيبها الأبجدي (الأرقام بصفر بادئ فالترتيب صحيح)، يزيل
+ * المسافات والأسطر، ويفك base64 إلى Buffer.
+ */
+function joinParts(prefix: string): Buffer {
+  const parts = readdirSync(ASSETS)
+    .filter((f) => f.startsWith(prefix) && /^\d+$/.test(f.slice(prefix.length)))
+    .sort();
+  if (parts.length === 0) {
+    throw new Error(`مفيش أجزاء تبدأ بـ ${prefix} في مجلد .assets`);
+  }
+  const full = parts.map((p) => readFileSync(join(ASSETS, p), "utf8")).join("");
+  return Buffer.from(full.replace(/\s+/g, ""), "base64");
 }
 
 function main() {
@@ -27,7 +38,7 @@ function main() {
   }
 
   // 1) صورة الجروب: المصدر الأصلي + الماسكوت (نفس البايتات)
-  const mascot = b64FileToBuf(join(ASSETS, "mascot.jpg.b64"));
+  const mascot = joinParts("mascot.jpg.b64.");
   mkdirSync(join(ROOT, "upload"), { recursive: true });
   writeFileSync(join(ROOT, "upload", "صورة الجروب.jpg"), mascot);
   mkdirSync(join(ROOT, "public"), { recursive: true });
@@ -35,19 +46,23 @@ function main() {
   console.log("OK صورة الجروب + mascot.jpg");
 
   // 2) قالب الأسئلة القديم (مرجع صيغة الامتحانات)
-  const quiz = gunzipSync(b64FileToBuf(join(ASSETS, "quiz-template.txt.gz.b64")));
+  const quiz = gunzipSync(joinParts("quiz-template.txt.gz.b64."));
   writeFileSync(join(ROOT, "upload", "QUIZ_TEMPLATE_FULL.txt"), quiz);
   console.log("OK QUIZ_TEMPLATE_FULL.txt");
 
   // 3) قفل الحزم bun.lock (مقسم لأجزاء لأنه كبير)
-  const parts = readdirSync(ASSETS)
-    .filter((f) => f.startsWith("bun.lock.gz.b64."))
-    .sort();
-  if (parts.length > 0) {
-    const full = parts.map((p) => readFileSync(join(ASSETS, p), "utf8")).join("");
-    const lock = gunzipSync(Buffer.from(full.replace(/\s+/g, ""), "base64"));
-    writeFileSync(join(ROOT, "bun.lock"), lock);
-    console.log(`OK bun.lock (${parts.length} أجزاء)`);
+  const lockParts = readdirSync(ASSETS)
+    .filter((f) => f.startsWith("bun.lock.gz.b64."));
+  if (lockParts.length > 0) {
+    try {
+      const lock = gunzipSync(joinParts("bun.lock.gz.b64."));
+      writeFileSync(join(ROOT, "bun.lock"), lock);
+      console.log(`OK bun.lock (${lockParts.length} أجزاء)`);
+    } catch {
+      console.warn(
+        `تحذير: أجزاء bun.lock (${lockParts.length}) ناقصة أو تالفة — اتخطيت، وهيتعمل تلقائيًا مع bun install`
+      );
+    }
   } else {
     console.log("ملاحظة: مفيش أجزاء bun.lock — هيتعمل تلقائيًا مع bun install");
   }
