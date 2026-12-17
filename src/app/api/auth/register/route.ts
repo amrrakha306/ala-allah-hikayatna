@@ -20,14 +20,21 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "كلمة السر لازم 6 حروف على الأقل" }, { status: 400 });
     }
 
+    // إيميلات الإدارة محجوزة — منع أي حد يسجل بيها ويستولي على الصلاحية
+    if (isAdminEmail(email)) {
+      return NextResponse.json(
+        { error: "الإيميل ده محجوز للإدارة — كلّم الأدمن" },
+        { status: 403 }
+      );
+    }
+
     const existing = await db.user.findUnique({ where: { email } });
     if (existing) {
       return NextResponse.json({ error: "الإيميل ده مسجل قبل كده — سجّل دخول" }, { status: 409 });
     }
 
-    const role = isAdminEmail(email) ? "ADMIN" : "STUDENT";
     const user = await db.user.create({
-      data: { name, email, password: hashPassword(password), role },
+      data: { name, email, password: hashPassword(password), role: "STUDENT" },
     });
 
     await createSession({ userId: user.id, email: user.email, role: user.role as "STUDENT" | "ADMIN" });

@@ -27,6 +27,7 @@ export async function GET() {
       durationMin: e.durationMin,
       maxAttempts: e.maxAttempts,
       published: e.published,
+      scope: e.scope,
       createdAt: e.createdAt.toISOString(),
       questionCount: e._count.questions,
       attemptCount: e._count.attempts,
@@ -46,6 +47,7 @@ export async function POST(req: NextRequest) {
     const durationMin = Number(body?.durationMin ?? 30);
     const maxAttempts = Number(body?.maxAttempts ?? 1);
     const published = Boolean(body?.published ?? false);
+    const scope = String(body?.scope ?? "LECTURE").toUpperCase() === "SECTION" ? "SECTION" : "LECTURE";
 
     if (title.length < 3) return NextResponse.json({ error: "عنوان الامتحان قصير جدًا" }, { status: 400 });
     if (subject.length < 2) return NextResponse.json({ error: "اكتب اسم المادة" }, { status: 400 });
@@ -55,7 +57,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "عدد المحاولات لازم يكون من 1 لـ 20" }, { status: 400 });
 
     const exam = await db.exam.create({
-      data: { title, subject, description, durationMin, maxAttempts, published },
+      data: { title, subject, description, durationMin, maxAttempts, published, scope },
     });
     return NextResponse.json({ exam: { id: exam.id } }, { status: 201 });
   } catch (err) {

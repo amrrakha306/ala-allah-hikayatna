@@ -11,7 +11,7 @@ import { useRouter } from "@/components/app/router";
 const ADMIN_TABS = [
   { key: "", label: "نظرة عامة" },
   { key: "exams", label: "الامتحانات" },
-  { key: "lectures", label: "المحاضرات" },
+  { key: "lectures", label: "المحتوى" },
   { key: "summaries", label: "الملخصات" },
   { key: "results", label: "النتايج" },
   { key: "stats", label: "الإحصائيات" },

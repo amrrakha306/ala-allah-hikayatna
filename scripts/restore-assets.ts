@@ -38,17 +38,26 @@ function main() {
   }
 
   // 1) صورة الجروب: المصدر الأصلي + الماسكوت (نفس البايتات)
-  const mascot = joinParts("mascot.jpg.b64.");
+  // اختيارية: لو الأجزاء مش موجودة، بنكمل باللي موجود في public/mascot.jpg
   mkdirSync(join(ROOT, "upload"), { recursive: true });
-  writeFileSync(join(ROOT, "upload", "صورة الجروب.jpg"), mascot);
   mkdirSync(join(ROOT, "public"), { recursive: true });
-  writeFileSync(join(ROOT, "public", "mascot.jpg"), mascot);
-  console.log("OK صورة الجروب + mascot.jpg");
+  try {
+    const mascot = joinParts("mascot.jpg.b64.");
+    writeFileSync(join(ROOT, "upload", "صورة الجروب.jpg"), mascot);
+    writeFileSync(join(ROOT, "public", "mascot.jpg"), mascot);
+    console.log("OK صورة الجروب + mascot.jpg");
+  } catch {
+    console.log("ملاحظة: مفيش أجزاء لصورة الجروب — هستخدم public/mascot.jpg الموجود");
+  }
 
   // 2) قالب الأسئلة القديم (مرجع صيغة الامتحانات)
-  const quiz = gunzipSync(joinParts("quiz-template.txt.gz.b64."));
-  writeFileSync(join(ROOT, "upload", "QUIZ_TEMPLATE_FULL.txt"), quiz);
-  console.log("OK QUIZ_TEMPLATE_FULL.txt");
+  try {
+    const quiz = gunzipSync(joinParts("quiz-template.txt.gz.b64."));
+    writeFileSync(join(ROOT, "upload", "QUIZ_TEMPLATE_FULL.txt"), quiz);
+    console.log("OK QUIZ_TEMPLATE_FULL.txt");
+  } catch {
+    console.log("ملاحظة: مفيش أجزاء لقالب الأسئلة — اتخطى");
+  }
 
   // 3) قفل الحزم bun.lock (مقسم لأجزاء لأنه كبير)
   const lockParts = readdirSync(ASSETS)
@@ -72,8 +81,12 @@ function main() {
 
 main();
 
-// 4) توليد كل أيقونات PWA من صورة الجروب
-generateIcons().catch((e) => {
-  console.error(e);
-  process.exit(1);
-});
+// 4) توليد كل أيقونات PWA من صورة الجروب (لو المصدر متاح)
+if (existsSync(join(ROOT, "public", "mascot.jpg"))) {
+  generateIcons().catch((e) => {
+    console.error(e);
+    process.exit(1);
+  });
+} else {
+  console.log("ملاحظة: public/mascot.jpg مش موجود — مفيش أيقونات جديدة");
+}

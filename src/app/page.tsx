@@ -1,7 +1,7 @@
 "use client";
 
 // ═══════════════════════════════════════════════════════
-// منصة "على الله حكايتنا" — نقطة الدخول الوحيدة
+// منصة "على الله حكايتنا 😴📚" — نقطة الدخول الوحيدة
 // كل الصفحات تعمل داخل المسار / عبر راوتر هاش
 // ═══════════════════════════════════════════════════════
 
@@ -12,12 +12,13 @@ import { AppShell, Logo, APP_NAME } from "@/components/app/app-shell";
 import { useAuth } from "@/components/app/providers";
 import { AuthView } from "@/components/app/auth-view";
 import { HomeView } from "@/components/app/home-view";
+import { LandingView } from "@/components/app/landing-view";
 import { ExamsView } from "@/components/app/student/exams-view";
 import { ExamDetailsView } from "@/components/app/student/exam-details-view";
 import { ExamTakeView } from "@/components/app/student/exam-take-view";
 import { ResultView } from "@/components/app/student/result-view";
 import { MyResultsView } from "@/components/app/student/my-results-view";
-import { LecturesView } from "@/components/app/student/lectures-view";
+import { LecturesLibrary, SectionsLibrary, FilesLibrary } from "@/components/app/student/library-pages";
 import { SummariesView } from "@/components/app/student/summaries-view";
 import { AdminLayout } from "@/components/app/admin/admin-layout";
 import { AdminOverview } from "@/components/app/admin/admin-overview";
@@ -27,6 +28,9 @@ import { AdminLecturesView } from "@/components/app/admin/admin-lectures-view";
 import { AdminSummariesView } from "@/components/app/admin/admin-summaries-view";
 import { AdminResultsView } from "@/components/app/admin/admin-results-view";
 import { AdminStatsView } from "@/components/app/admin/admin-stats-view";
+import { GuestPreview } from "@/components/app/guest-preview";
+import { LegalView } from "@/components/app/legal-view";
+import { ResetView } from "@/components/app/reset-view";
 import { Button } from "@/components/ui/button";
 
 // ─── شاشة التحميل ────────────────────────────────────────
@@ -34,7 +38,9 @@ import { Button } from "@/components/ui/button";
 function Splash() {
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4">
-      <Logo size={72} />
+      <div className="animate-float-slow">
+        <Logo size={72} />
+      </div>
       <div className="flex items-center gap-2 text-muted-foreground">
         <Loader2 className="h-5 w-5 animate-spin" />
         <span className="font-bold">ثواني بنجهّز حاجاتك…</span>
@@ -46,8 +52,8 @@ function Splash() {
 function NotFound() {
   const { navigate } = useRouter();
   return (
-    <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 text-center">
-      <Ghost className="h-14 w-14 text-primary" />
+    <div className="animate-pop flex min-h-[50vh] flex-col items-center justify-center gap-4 text-center">
+      <Ghost className="animate-bob h-14 w-14 text-primary" />
       <div>
         <h1 className="text-2xl font-black">الصفحة دي مش موجودة</h1>
         <p className="mt-1 text-muted-foreground">يمكن الرابط قديم أو فيه غلطة مطبعية</p>
@@ -108,14 +114,28 @@ function AdminSwitch() {
 
 function StudentSwitch() {
   const { route } = useRouter();
+  const { user } = useAuth();
   const [root, param, sub] = route.segments;
 
   switch (root) {
     case undefined:
     case "":
-      return <HomeView />;
+      // الزائر يشوف صفحة تعريفية، والمسجل يشوف صفحته
+      return user ? <HomeView /> : <LandingView />;
     case "exams":
-      return <ExamsView />;
+      return user ? <ExamsView /> : <GuestPreview kind="exams" />;
+    case "lectures":
+      return user ? <LecturesLibrary /> : <GuestPreview kind="lectures" />;
+    case "sections":
+      return user ? <SectionsLibrary /> : <GuestPreview kind="lectures" />;
+    case "files":
+      return user ? <FilesLibrary /> : <GuestPreview kind="lectures" />;
+    case "terms":
+      return <LegalView kind="terms" />;
+    case "privacy":
+      return <LegalView kind="privacy" />;
+    case "reset":
+      return <ResetView />;
     case "exam":
       if (sub === "take") return <ExamTakeView examId={param} />;
       return <ExamDetailsView examId={param} />;
@@ -123,8 +143,6 @@ function StudentSwitch() {
       return <ResultView attemptId={param} />;
     case "my-results":
       return <MyResultsView />;
-    case "lectures":
-      return <LecturesView />;
     case "summaries":
       return <SummariesView />;
     case "admin":
@@ -134,11 +152,39 @@ function StudentSwitch() {
   }
 }
 
+// ─── عنوان الصفحة لكل مسار ───────────────────────────────
+
+const TITLES: Record<string, string> = {
+  "/": "الرئيسية",
+  "/login": "الدخول",
+  "/exams": "الامتحانات",
+  "/lectures": "المحاضرات",
+  "/sections": "السكاشن",
+  "/files": "ملفات إضافية",
+  "/summaries": "الملخصات",
+  "/my-results": "نتايجي",
+  "/terms": "شروط الاستخدام",
+  "/privacy": "سياسة الخصوصية",
+  "/reset": "إعادة تعيين كلمة السر",
+  "/admin": "لوحة الأدمن",
+};
+
+function useDocumentTitle(path: string) {
+  useEffect(() => {
+    const name = TITLES[path] ?? "الرئيسية";
+    document.title = `${name} | على الله حكايتنا 😴📚`;
+  }, [path]);
+}
+
 // ─── بوابة الحماية ───────────────────────────────────────
+
+// صفحات مفتوحة للزائر (معاينة + قانوني + إعادة تعيين)
+const PUBLIC_PATHS = ["/", "/login", "/exams", "/lectures", "/terms", "/privacy", "/reset"];
 
 function ViewSwitch() {
   const { route } = useRouter();
   const { user, loading } = useAuth();
+  useDocumentTitle(route.path);
 
   const isTakingExam = route.segments[0] === "exam" && route.segments[2] === "take";
 
@@ -151,9 +197,11 @@ function ViewSwitch() {
   if (loading) {
     content = <Splash />;
   } else if (route.path === "/login") {
-    content = user ? <Redirect to="/" replace /> : <AuthView />;
-  } else if (!user && route.path !== "/") {
-    // كل الصفحات محمية ما عدا الرئيسية وصفحة الدخول
+    if (user) return <Redirect to="/" replace />;
+    // صفحة الدخول ملء الشاشة — بدون ناف بار ولا لينكات
+    return <AuthView />;
+  } else if (!user && !PUBLIC_PATHS.includes(route.path)) {
+    // الرئيسية وصفحات المعاينة والدخول مفتوحة للزوار — الباقي محمي
     content = <Redirect to={`/login?next=${encodeURIComponent(route.path)}`} replace />;
   } else if (route.segments[0] === "admin" && user && user.role !== "ADMIN") {
     content = <Redirect to="/" replace />;

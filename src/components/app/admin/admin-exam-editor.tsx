@@ -65,6 +65,7 @@ interface ExamData {
   durationMin: number;
   maxAttempts: number;
   published: boolean;
+  scope: string;
   questions: QuestionData[];
 }
 
@@ -144,6 +145,7 @@ export function AdminExamEditor({ examId }: { examId?: string }) {
     durationMin: 30,
     maxAttempts: 1,
     published: false,
+    scope: "LECTURE",
   });
 
   const { data: exam, isLoading } = useQuery({
@@ -163,6 +165,7 @@ export function AdminExamEditor({ examId }: { examId?: string }) {
       durationMin: exam.durationMin,
       maxAttempts: exam.maxAttempts,
       published: exam.published,
+      scope: exam.scope === "SECTION" ? "SECTION" : "LECTURE",
     });
   }
 
@@ -345,6 +348,34 @@ export function AdminExamEditor({ examId }: { examId?: string }) {
               placeholder="وصف يساعد الطلبة يعرفوا الامتحان عن إيه…"
               className="min-h-20 rounded-xl"
             />
+          </div>
+
+          {/* نوع الامتحان: محاضرة أو سكشن */}
+          <div className="space-y-2">
+            <Label className="font-bold">نوع الامتحان *</Label>
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                { key: "LECTURE", label: "امتحان محاضرة" },
+                { key: "SECTION", label: "امتحان سكشن" },
+              ].map((option) => {
+                const isActive = form.scope === option.key;
+                return (
+                  <button
+                    key={option.key}
+                    type="button"
+                    onClick={() => setForm((f) => ({ ...f, scope: option.key }))}
+                    aria-pressed={isActive}
+                    className={`rounded-xl border px-3 py-2.5 text-sm font-bold transition-colors ${
+                      isActive
+                        ? "border-primary bg-primary text-primary-foreground shadow-sm"
+                        : "border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">

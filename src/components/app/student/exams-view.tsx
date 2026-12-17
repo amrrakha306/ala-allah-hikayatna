@@ -4,14 +4,28 @@
 // صفحة الامتحانات: المنشورة فقط، مقسمة بالمادة
 // ═══════════════════════════════════════════════════════
 
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { FileQuestion, Clock, ListChecks, Repeat, Trophy, SearchX, Loader2 } from "lucide-react";
+import { motion } from "framer-motion";
+import {
+  FileQuestion,
+  Clock,
+  ListChecks,
+  Repeat,
+  Trophy,
+  SearchX,
+  Loader2,
+  ChevronLeft,
+} from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "@/components/app/router";
 import type { ExamListItem } from "@/lib/types";
 import { percentageColor, questionsCount } from "@/components/app/shared/format";
+import { EmptyState } from "@/components/app/shared/empty-state";
+import { PageHeading } from "@/components/app/shared/page-heading";
+import { StaggerGroup, StaggerItem } from "@/components/app/motion";
 
 async function fetchExams(): Promise<ExamListItem[]> {
   const res = await fetch("/api/exams");
@@ -22,11 +36,14 @@ async function fetchExams(): Promise<ExamListItem[]> {
 
 export function ExamsView() {
   const { navigate } = useRouter();
+  const [scope, setScope] = useState<"ALL" | "LECTURE" | "SECTION">("ALL");
   const { data: exams, isLoading, error } = useQuery({ queryKey: ["exams"], queryFn: fetchExams });
+
+  const shown = (exams ?? []).filter((exam) => scope === "ALL" || exam.scope === scope);
 
   // تجميع حسب المادة
   const bySubject = new Map<string, ExamListItem[]>();
-  (exams ?? []).forEach((exam) => {
+  shown.forEach((exam) => {
     const list = bySubject.get(exam.subject) ?? [];
     list.push(exam);
     bySubject.set(exam.subject, list);
@@ -34,14 +51,47 @@ export function ExamsView() {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center gap-3">
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/12 text-primary">
-          <FileQuestion className="h-6 w-6" />
-        </div>
-        <div>
-          <h1 className="text-xl font-black md:text-2xl">الامتحانات</h1>
-          <p className="text-sm text-muted-foreground">اختار امتحان وابدأ — النتيجة على طول بعد التسليم</p>
-        </div>
+      <PageHeading
+        icon={FileQuestion}
+        title="الامتحانات"
+        subtitle="اختار امتحان وابدأ — النتيجة على طول بعد التسليم"
+      />
+
+      {/* فلتر: امتحانات المحاضرات / السكاشن */}
+      <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="نوع الامتحان">
+        {([
+          { key: "ALL", label: "الكل" },
+          { key: "LECTURE", label: "امتحانات المحاضرات" },
+          { key: "SECTION", label: "امتحانات السكاشن" },
+        ] as const).map((tab) => {
+          const isActive = scope === tab.key;
+          const count = tab.key === "ALL" ? (exams ?? []).length : (exams ?? []).filter((e) => e.scope === tab.key).length;
+          return (
+            <button
+              key={tab.key}
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => setScope(tab.key)}
+              className={`relative whitespace-nowrap rounded-xl px-4 py-2 text-sm font-bold transition-colors ${
+                isActive
+                  ? "text-primary-foreground"
+                  : "bg-muted text-muted-foreground hover:bg-muted/70 hover:text-foreground"
+              }`}
+            >
+              {isActive && (
+                <motion.span
+                  layoutId="exam-scope-pill"
+                  className="absolute inset-0 rounded-xl bg-primary shadow-sm"
+                  transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                />
+              )}
+              <span className="relative z-10">
+                {tab.label}
+                {count > 0 && <span className="ms-1.5 text-xs opacity-70">({count})</span>}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       {isLoading ? (
@@ -68,18 +118,29 @@ export function ExamsView() {
               {subject}
               <span className="text-xs font-bold text-muted-foreground">({subjectExams.length})</span>
             </h2>
-            <div className="grid gap-3 lg:grid-cols-2">
+            <StaggerGroup className="grid gap-3 lg:grid-cols-2" stagger={0.06}>
               {subjectExams.map((exam) => {
                 const exhausted = exam.myAttemptsUsed >= exam.maxAttempts && !exam.hasActiveAttempt;
                 return (
+                  <StaggerItem key={exam.id} className="h-full">
+                  <motion.div
+                    whileHover={{ y: -4 }}
+                    whileTap={{ scale: 0.995 }}
+                    transition={{ type: "spring", stiffness: 320, damping: 24 }}
+                    className="h-full"
+                  >
                   <Card
-                    key={exam.id}
-                    className="cursor-pointer border-border/70 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
+                    className="shine group h-full cursor-pointer border-border/70 shadow-sm"
                     onClick={() => navigate(`/exam/${exam.id}`)}
                   >
                     <CardContent className="space-y-3 p-4 sm:p-5">
                       <div className="flex items-start justify-between gap-2">
-                        <h3 className="font-black leading-snug">{exam.title}</h3>
+                        <div className="min-w-0 space-y-1">
+                          <span className="inline-block rounded-lg bg-primary/10 px-2 py-0.5 text-[11px] font-bold text-primary">
+                            {exam.scope === "SECTION" ? "امتحان سكشن" : "امتحان محاضرة"}
+                          </span>
+                          <h3 className="font-black leading-snug">{exam.title}</h3>
+                        </div>
                         {exam.hasActiveAttempt ? (
                           <span className="shrink-0 rounded-lg bg-amber-500/15 px-2 py-1 text-xs font-black text-amber-700 dark:text-amber-400">
                             في محاولة جارية
@@ -109,25 +170,37 @@ export function ExamsView() {
                           </span>
                         )}
                       </div>
-                      {exhausted && (
+                      {exhausted ? (
                         <p className="rounded-lg bg-muted px-3 py-2 text-xs font-bold text-muted-foreground">
                           خلصت محاولاتك — تقدر تشوف نتايجك بس
                         </p>
+                      ) : (
+                        <div className="flex items-center justify-between border-t border-border/70 pt-3">
+                          <span className="text-[12px] font-bold text-primary">
+                            {exam.hasActiveAttempt ? "كمّل محاولتك" : "ابدأ الامتحان"}
+                          </span>
+                          <span className="grid h-8 w-8 place-items-center rounded-full bg-primary/10 text-primary transition-all duration-300 group-hover:bg-primary group-hover:text-primary-foreground">
+                            <ChevronLeft className="h-4 w-4" />
+                          </span>
+                        </div>
                       )}
                     </CardContent>
                   </Card>
+                  </motion.div>
+                  </StaggerItem>
                 );
               })}
-            </div>
+            </StaggerGroup>
           </section>
         ))
       ) : (
-        <Card>
-          <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-            <FileQuestion className="h-12 w-12 text-muted-foreground/50" />
-            <p className="font-bold text-muted-foreground">مفيش امتحانات منشورة لسه — استنى الأدمن يضيف 👀</p>
-          </CardContent>
-        </Card>
+        <EmptyState
+          icon={FileQuestion}
+          title="مفيش امتحانات منشورة لسه"
+          description="أول ما ينزل امتحان جديد هتلاقيه هنا. تقدر ترجع للرئيسية وتشوف المحاضرات والملخصات."
+          actionLabel="رجّع للرئيسية"
+          onAction={() => navigate("/")}
+        />
       )}
     </div>
   );

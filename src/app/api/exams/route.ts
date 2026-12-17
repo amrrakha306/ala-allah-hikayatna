@@ -43,6 +43,7 @@ export async function GET() {
       durationMin: exam.durationMin,
       maxAttempts: exam.maxAttempts,
       published: exam.published,
+      scope: exam.scope === "SECTION" ? "SECTION" : "LECTURE",
       questionCount: exam.questions.length,
       totalPoints: exam.questions.reduce((s, q) => s + q.points, 0),
       myAttemptsUsed: attempts.length,

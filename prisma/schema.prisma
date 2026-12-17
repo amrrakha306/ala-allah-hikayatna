@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════
-// قاعدة بيانات منصة "على الله حكايتنا" التعليمية
+// قاعدة بيانات منصة "على الله حكايتنا 😴📚" التعليمية
 // Students platform: exams, lectures & summaries
 // ═══════════════════════════════════════════════════════
 
@@ -17,11 +17,26 @@ model User {
   id        String    @id @default(cuid())
   email     String    @unique
   name      String
-  password  String // مشفرة بـ scrypt
+  password  String? // مشفرة بـ scrypt — فاضية لحسابات جوجل
+  googleId  String?   @unique // معرّف حساب جوجل (sub)
+  avatarUrl String?
   role      String    @default("STUDENT") // STUDENT | ADMIN
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
   attempts  Attempt[]
+  resetTokens PasswordResetToken[]
+}
+
+// ─── روابط إعادة تعيين كلمة السر ─────────────────────────
+// بنخزن هاش التوكن فقط، والتوكن الخام بيتبعت في الإيميل
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
 }
 
 // ─── الامتحانات ──────────────────────────────────────────
@@ -33,6 +48,7 @@ model Exam {
   durationMin  Int        @default(30) // المدة بالدقائق
   maxAttempts  Int        @default(1) // عدد المحاولات المسموحة
   published    Boolean    @default(false) // مسودة / منشور
+  scope        String     @default("LECTURE") // LECTURE | SECTION
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
   questions    Question[]
@@ -92,13 +108,17 @@ model Answer {
   @@unique([attemptId, questionId])
 }
 
-// ─── المحاضرات ───────────────────────────────────────────
+// ─── المحاضرات والملفات ──────────────────────────────────
+// scope: LECTURE (محاضرة) | SECTION (سكشن) | GENERAL (ملف عام)
+// kind: FILE (ملف) | VIDEO (فيديو شرح) | SHEET (حل شيت) | PAST (أسئلة سنين سابقة)
 // videoUrl: رابط فيديو (يوتيوب أو غيره) — pdfUrl: ملف مرفوع أو رابط خارجي (Drive وغيره)
 model Lecture {
   id          String   @id @default(cuid())
   title       String
   subject     String
   description String?
+  scope       String   @default("LECTURE")
+  kind        String   @default("FILE")
   videoUrl    String?
   pdfUrl      String?
   createdAt   DateTime @default(now())

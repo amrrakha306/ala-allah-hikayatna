@@ -6,6 +6,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
+import { isMaterialKind, isMaterialScope } from "@/lib/materials";
 
 function isValidContentUrl(url: string): boolean {
   return url.startsWith("/") || /^https?:\/\//i.test(url);
@@ -38,6 +39,16 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     if (body?.description !== undefined) data.description = String(body.description).trim() || null;
     if (body?.videoUrl !== undefined) data.videoUrl = String(body.videoUrl).trim() || null;
     if (body?.pdfUrl !== undefined) data.pdfUrl = String(body.pdfUrl).trim() || null;
+    if (body?.scope !== undefined) {
+      if (!isMaterialScope(body.scope))
+        return NextResponse.json({ error: "نوع المحتوى غير معروف" }, { status: 400 });
+      data.scope = body.scope;
+    }
+    if (body?.kind !== undefined) {
+      if (!isMaterialKind(body.kind))
+        return NextResponse.json({ error: "شكل الملف غير معروف" }, { status: 400 });
+      data.kind = body.kind;
+    }
 
     const finalVideo = (data.videoUrl !== undefined ? data.videoUrl : existing.videoUrl) ?? null;
     const finalPdf = (data.pdfUrl !== undefined ? data.pdfUrl : existing.pdfUrl) ?? null;

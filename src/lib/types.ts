@@ -41,6 +41,7 @@ export interface ExamListItem {
   durationMin: number;
   maxAttempts: number;
   published: boolean;
+  scope: "LECTURE" | "SECTION";
   questionCount: number;
   totalPoints: number;
   myAttemptsUsed: number;
@@ -67,6 +68,8 @@ export interface LectureItem {
   title: string;
   subject: string;
   description?: string | null;
+  scope: "LECTURE" | "SECTION" | "GENERAL";
+  kind: "FILE" | "VIDEO" | "SHEET" | "PAST";
   videoUrl?: string | null;
   pdfUrl?: string | null;
   createdAt: string;

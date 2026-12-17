@@ -12,6 +12,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useRouter } from "@/components/app/router";
 import type { AdminStats } from "@/lib/types";
 import { APP_NAME } from "@/components/app/app-shell";
+import { CountUp, StaggerGroup, StaggerItem } from "@/components/app/motion";
 
 async function fetchStats(): Promise<AdminStats> {
   const res = await fetch("/api/admin/stats");
@@ -57,16 +58,19 @@ export function AdminOverview() {
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        <StaggerGroup className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5" stagger={0.07}>
           {cards.map((c) => {
             const Icon = c.icon;
             return (
-              <button key={c.label} onClick={() => navigate(c.href)} className="text-start">
-                <Card className="h-full border-border/70 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
+              <StaggerItem key={c.label} className="h-full">
+              <button onClick={() => navigate(c.href)} className="group block h-full w-full text-start">
+                <Card className="h-full border-border/70 shadow-sm transition-transform group-hover:-translate-y-1">
                   <CardContent className="flex h-full flex-col justify-between gap-2 p-4">
                     <div className="flex items-center justify-between">
-                      <span className="text-3xl font-black text-primary">{c.value}</span>
-                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/12 text-primary">
+                      <span className="text-3xl font-black text-primary">
+                        <CountUp value={c.value} />
+                      </span>
+                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/12 text-primary transition-transform group-hover:scale-110 group-hover:rotate-6">
                         <Icon className="h-5 w-5" />
                       </span>
                     </div>
@@ -77,9 +81,10 @@ export function AdminOverview() {
                   </CardContent>
                 </Card>
               </button>
+              </StaggerItem>
             );
           })}
-        </div>
+        </StaggerGroup>
       )}
 
       {/* متوسط الدرجات لكل امتحان */}
@@ -98,7 +103,7 @@ export function AdminOverview() {
                   <span className="min-w-0 flex-1 truncate text-sm font-bold">{ex.title}</span>
                   <div className="h-2.5 w-24 shrink-0 overflow-hidden rounded-full bg-muted sm:w-40">
                     <div
-                      className="h-full rounded-full bg-primary transition-all"
+                      className="bar-grow h-full rounded-full bg-primary transition-all"
                       style={{ width: `${ex.avgPercentage ?? 0}%` }}
                     />
                   </div>

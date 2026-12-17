@@ -21,6 +21,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
+import { MATERIAL_CATEGORIES, categoryKey, type MaterialKind, type MaterialScope } from "@/lib/materials";
 
 export interface ContentDraft {
   id?: string;
@@ -29,10 +30,22 @@ export interface ContentDraft {
   description: string;
   videoUrl: string; // للمحاضرات فقط
   pdfUrl: string;
+  scope: MaterialScope;
+  kind: MaterialKind;
 }
 
-export function emptyContentDraft(): ContentDraft {
-  return { title: "", subject: "", description: "", videoUrl: "", pdfUrl: "" };
+export function emptyContentDraft(
+  category?: { scope: MaterialScope; kind: MaterialKind }
+): ContentDraft {
+  return {
+    title: "",
+    subject: "",
+    description: "",
+    videoUrl: "",
+    pdfUrl: "",
+    scope: category?.scope ?? "LECTURE",
+    kind: category?.kind ?? "FILE",
+  };
 }
 
 export function ContentFormDialog({
@@ -93,12 +106,12 @@ export function ContentFormDialog({
       toast({ title: "اكتب اسم المادة", variant: "destructive" });
       return;
     }
-    if (isLecture && !local.videoUrl.trim() && !local.pdfUrl.trim()) {
-      toast({ title: "ضيف رابط فيديو أو ملف PDF على الأقل", variant: "destructive" });
-      return;
-    }
     if (!isLecture && !local.pdfUrl.trim()) {
       toast({ title: "لازم ملف PDF أو رابط له", variant: "destructive" });
+      return;
+    }
+    if (isLecture && !local.videoUrl.trim() && !local.pdfUrl.trim()) {
+      toast({ title: "ضيف رابط فيديو أو ملف PDF على الأقل", variant: "destructive" });
       return;
     }
     onSave(local);
@@ -117,6 +130,33 @@ export function ContentFormDialog({
         </DialogHeader>
 
         <div className="space-y-4">
+          {/* نوع المحتوى — للمحاضرات والسكاشن والشيتات والسنين */}
+          {isLecture && (
+            <div className="space-y-2">
+              <Label className="font-bold">نوع المحتوى *</Label>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {MATERIAL_CATEGORIES.map((cat) => {
+                  const isActive = categoryKey(local.scope, local.kind) === cat.key;
+                  return (
+                    <button
+                      key={cat.key}
+                      type="button"
+                      onClick={() => set({ scope: cat.scope, kind: cat.kind })}
+                      aria-pressed={isActive}
+                      className={`rounded-xl border px-3 py-2 text-xs font-bold transition-colors ${
+                        isActive
+                          ? "border-primary bg-primary text-primary-foreground shadow-sm"
+                          : "border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                      }`}
+                    >
+                      {cat.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label className="font-bold">العنوان *</Label>

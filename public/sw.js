@@ -1,9 +1,9 @@
 // ═══════════════════════════════════════════════════════
-// Service Worker — منصة "على الله حكايتنا"
+// Service Worker — منصة "على الله حكايتنا 😴📚"
 // استراتيجية: الشبكة أولًا، والكاش احتياطي عند انقطاع النت
 // ═══════════════════════════════════════════════════════
 
-const VERSION = "hikayatna-v1";
+const VERSION = "hikayatna-v3";
 const STATIC_CACHE = `${VERSION}-static`;
 const SHELL_CACHE = `${VERSION}-shell`;
 

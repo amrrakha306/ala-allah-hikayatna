@@ -25,6 +25,7 @@ import { useRouter } from "@/components/app/router";
 import { QuestionTypeBadge } from "@/components/app/shared/question-meta";
 import { AttemptStatusBadge, formatArabicDate, percentageColor } from "@/components/app/shared/format";
 import { scoreFeedback } from "@/lib/grading";
+import { CountUp } from "@/components/app/motion";
 import type { QuestionTypeClient } from "@/lib/types";
 
 interface ResultData {
@@ -134,20 +135,28 @@ export function ResultView({ attemptId }: { attemptId: string }) {
   const correctCount = questions.filter((q) => q.isCorrect).length;
 
   function shareWhatsApp() {
-    const text = `جبت ${pct}% (${attempt.score}/${attempt.totalPoints}) في امتحان «${exam.title}» على منصة على الله حكايتنا 🎉📚`;
+    const text = `جبت ${pct}% (${attempt.score}/${attempt.totalPoints}) في امتحان «${exam.title}» على منصة على الله حكايتنا 😴📚`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
+    <div className="relative mx-auto max-w-3xl space-y-5">
+      {/* هالات سائلة خلف المحتوى */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+        <span className="liquid-blob absolute -top-28 -end-20 h-[320px] w-[320px] bg-[#B4762A]/[0.08] blur-3xl" />
+        <span className="liquid-blob liquid-blob-slow absolute -start-24 top-1/3 h-[300px] w-[300px] bg-[#6B5642]/[0.07] blur-3xl" />
+      </div>
+
       {/* بطاقة النتيجة */}
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
-        <Card className="overflow-hidden border-border/70 shadow-lg">
-          <div className="hero-warm flex flex-col items-center gap-4 p-6 text-center sm:p-8">
+        <Card className="liquid-card-soft border-0 shadow-lg">
+          <div className="hero-warm flex flex-col items-center gap-4 rounded-[26px] p-6 text-center sm:p-8">
             <div className="relative flex items-center justify-center">
               <ScoreRing percentage={pct} />
               <div className="absolute flex flex-col items-center">
-                <span className={`text-3xl font-black ${percentageColor(pct)}`}>{pct}%</span>
+                <span dir="ltr" className={`text-3xl font-black tabular-nums ${percentageColor(pct)}`}>
+                  <CountUp value={pct} />%
+                </span>
                 <span className="text-xs font-bold text-muted-foreground">النسبة</span>
               </div>
             </div>
@@ -185,7 +194,7 @@ export function ResultView({ attemptId }: { attemptId: string }) {
               <Button onClick={() => navigate(`/exam/${exam.id}`)} variant="secondary" className="gap-2 rounded-xl font-bold">
                 <Trophy className="h-4 w-4" /> صفحة الامتحان
               </Button>
-              <Button onClick={() => navigate("/my-results")} className="gap-2 rounded-xl font-bold">
+              <Button onClick={() => navigate("/my-results")} className="btn-liquid gap-2 rounded-xl font-bold text-white">
                 كل نتايجي <ArrowRight className="h-4 w-4" />
               </Button>
             </div>
@@ -194,7 +203,7 @@ export function ResultView({ attemptId }: { attemptId: string }) {
       </motion.div>
 
       {/* مراجعة الأسئلة */}
-      <section className="space-y-3" aria-label="مراجعة الأسئلة">
+      <section className="relative space-y-3" aria-label="مراجعة الأسئلة">
         <h2 className="text-lg font-black">مراجعة الإجابات</h2>
         {questions.map((q, i) => {
           const isChoice = q.type === "MCQ" || q.type === "TRUE_FALSE";

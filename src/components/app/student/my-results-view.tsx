@@ -5,13 +5,16 @@
 // ═══════════════════════════════════════════════════════
 
 import { useQuery } from "@tanstack/react-query";
+import { motion } from "framer-motion";
 import { Trophy, ChevronLeft, FileQuestion } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Button } from "@/components/ui/button";
 import { useRouter } from "@/components/app/router";
 import { AttemptStatusBadge, formatArabicDate, percentageBg, percentageColor } from "@/components/app/shared/format";
 import type { AttemptSummary } from "@/lib/types";
+import { EmptyState } from "@/components/app/shared/empty-state";
+import { PageHeading } from "@/components/app/shared/page-heading";
+import { CountUp, EASE_SOFT } from "@/components/app/motion";
 
 async function fetchMyAttempts(): Promise<AttemptSummary[]> {
   const res = await fetch("/api/my/attempts");
@@ -26,15 +29,11 @@ export function MyResultsView() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
-      <div className="flex items-center gap-3">
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/12 text-primary">
-          <Trophy className="h-6 w-6" />
-        </div>
-        <div>
-          <h1 className="text-xl font-black md:text-2xl">نتايجي</h1>
-          <p className="text-sm text-muted-foreground">كل محاولاتك ودرجاتك في مكان واحد</p>
-        </div>
-      </div>
+      <PageHeading
+        icon={Trophy}
+        title="نتايجي"
+        subtitle="كل محاولاتك ودرجاتك في مكان واحد"
+      />
 
       {isLoading ? (
         <div className="space-y-3">
@@ -44,10 +43,16 @@ export function MyResultsView() {
         </div>
       ) : attempts && attempts.length > 0 ? (
         <div className="space-y-3">
-          {attempts.map((a) => (
-            <Card
+          {attempts.map((a, i) => (
+            <motion.div
               key={a.id}
-              className="cursor-pointer border-border/70 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.42, delay: Math.min(i * 0.06, 0.32), ease: EASE_SOFT }}
+              whileHover={{ y: -3 }}
+            >
+            <Card
+              className="shine cursor-pointer border-border/70 shadow-sm"
               onClick={() => a.status !== "IN_PROGRESS" && navigate(`/result/${a.id}`)}
             >
               <CardContent className="space-y-3 p-4 sm:p-5">
@@ -65,13 +70,13 @@ export function MyResultsView() {
                 <div className="flex items-center gap-3">
                   <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-muted">
                     <div
-                      className={`h-full rounded-full ${percentageBg(a.percentage)}`}
+                      className={`bar-grow h-full rounded-full ${percentageBg(a.percentage)}`}
                       style={{ width: `${a.percentage ?? 0}%` }}
                     />
                   </div>
                   {a.percentage !== null ? (
                     <span className={`shrink-0 text-lg font-black tabular-nums ${percentageColor(a.percentage)}`}>
-                      {a.percentage}%
+                      <CountUp value={a.percentage} />%
                     </span>
                   ) : (
                     <span className="shrink-0 text-sm font-bold text-muted-foreground">لسه شغالة</span>
@@ -88,18 +93,17 @@ export function MyResultsView() {
                 </div>
               </CardContent>
             </Card>
+            </motion.div>
           ))}
         </div>
       ) : (
-        <Card>
-          <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-            <FileQuestion className="h-12 w-12 text-muted-foreground/50" />
-            <p className="font-bold text-muted-foreground">لسه معملتش أي امتحان — يلا ابدأ!</p>
-            <Button onClick={() => navigate("/exams")} className="rounded-xl font-bold">
-              الامتحانات المتاحة
-            </Button>
-          </CardContent>
-        </Card>
+        <EmptyState
+          icon={FileQuestion}
+          title="لسه معملتش أي امتحان"
+          description="ابدأ أول امتحان وهتلاقي نتيجتك ومراجعة كل سؤال هنا."
+          actionLabel="ابدأ"
+          onAction={() => navigate("/exams")}
+        />
       )}
     </div>
   );

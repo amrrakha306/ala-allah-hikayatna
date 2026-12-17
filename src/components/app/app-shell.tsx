@@ -4,15 +4,18 @@
 // هيكل التطبيق: هيدر ثابت + نافيغيشن سفلي للموبايل + فوتر
 // ═══════════════════════════════════════════════════════
 
-import type { ReactNode } from "react";
-import Image from "next/image";
-import Link from "next/link";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { CatFace } from "@/components/app/cat-face";
 import { useTheme } from "next-themes";
+import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
+import { EASE_SOFT, PageFade } from "@/components/app/motion";
 import {
   Home,
   FileQuestion,
   Video,
   FileText,
+  ClipboardList,
+  FolderOpen,
   User as UserIcon,
   LogOut,
   Sun,
@@ -20,6 +23,8 @@ import {
   ShieldCheck,
   Trophy,
   Heart,
+  Menu,
+  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -35,18 +40,21 @@ import { useRouter } from "@/components/app/router";
 import { useAuth } from "@/components/app/providers";
 import { useToast } from "@/hooks/use-toast";
 
-export const APP_NAME = "على الله حكايتنا";
+export const APP_NAME = "على الله حكايتنا 😴📚";
+
+// ?v=2 — يغيّر رابط الصورة عند تغييرها عشان الكاش (المتصفح + next/image) يتحدّث
+export const MASCOT_SRC = "/mascot.jpg?v=3";
 
 // ─── الشعار: القطة + الاسم ───────────────────────────────
 
 export function Logo({ size = 40 }: { size?: number }) {
   return (
     <span
-      className="relative inline-flex shrink-0 overflow-hidden rounded-xl border-2 border-primary/30 shadow-sm"
+      className="relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#FBF6EC] ring-1 ring-primary/25 transition-transform duration-300 hover:scale-105 hover:-rotate-2"
       style={{ width: size, height: size }}
       aria-hidden
     >
-      <Image src="/mascot.jpg" alt="شعار المجموعة" fill sizes="96px" className="object-cover" />
+      <CatFace state="idle" className="h-[86%] w-[92%]" />
     </span>
   );
 }
@@ -60,7 +68,7 @@ export function ThemeToggle() {
       variant="ghost"
       size="icon"
       aria-label="تبديل الوضع الليلي"
-      className="h-10 w-10 rounded-xl"
+      className="h-11 w-11 rounded-xl"
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
     >
       <Sun className="hidden h-5 w-5 dark:block" />
@@ -75,6 +83,8 @@ const NAV_ITEMS = [
   { href: "/", label: "الرئيسية", icon: Home, key: "" },
   { href: "/exams", label: "الامتحانات", icon: FileQuestion, key: "exams" },
   { href: "/lectures", label: "المحاضرات", icon: Video, key: "lectures" },
+  { href: "/sections", label: "السكاشن", icon: ClipboardList, key: "sections" },
+  { href: "/files", label: "الملفات", icon: FolderOpen, key: "files" },
   { href: "/summaries", label: "الملخصات", icon: FileText, key: "summaries" },
 ];
 
@@ -85,6 +95,23 @@ function Header() {
   const { user, logout } = useAuth();
   const { toast } = useToast();
   const activeKey = route.segments[0] ?? "";
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 26, restDelta: 0.001 });
+
+  // ظل خفيف للهيدر أول ما الصفحة تنزل + شريط تقدم القراءة
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // نقفل قائمة الموبايل مع أي تنقّل
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [route.path]);
 
   async function handleLogout() {
     await logout();
@@ -93,8 +120,21 @@ function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-border/70 bg-background/85 backdrop-blur-md">
-      <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-2 px-4 sm:px-6 md:h-16">
+    <header
+      className={`sticky top-0 z-40 w-full border-b bg-background/85 backdrop-blur-xl transition-shadow duration-300 ${
+        scrolled ? "border-border/80 shadow-[0_12px_32px_-26px_rgba(42,33,27,0.6)]" : "border-border/60"
+      }`}
+    >
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-l from-transparent via-warning/25 to-transparent"
+      />
+      <motion.span
+        aria-hidden
+        className="absolute inset-x-0 bottom-0 h-[2px] origin-right bg-primary/45"
+        style={{ scaleX: progress }}
+      />
+      <div className="mx-auto flex h-16 w-full max-w-[1200px] items-center justify-between gap-2 px-4 sm:px-6">
         {/* الشعار والاسم */}
         <button
           onClick={() => navigate("/")}
@@ -110,33 +150,50 @@ function Header() {
           </span>
         </button>
 
-        {/* روابط الديسكتوب */}
-        <nav className="hidden items-center gap-1 md:flex" aria-label="التنقل الرئيسي">
-          {NAV_ITEMS.map((item) => (
-            <button
-              key={item.href}
-              onClick={() => navigate(item.href)}
-              className={`rounded-xl px-4 py-2 text-sm font-bold transition-colors ${
-                activeKey === item.key
-                  ? "bg-primary text-primary-foreground shadow-sm"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
-              }`}
-              aria-current={activeKey === item.key ? "page" : undefined}
-            >
-              {item.label}
-            </button>
-          ))}
+        {/* روابط الديسكتوب — الخلفية بتزحلق بين العناصر */}
+        <nav className="hidden items-center gap-0.5 lg:flex" aria-label="التنقل الرئيسي">
+          {NAV_ITEMS.map((item) => {
+            const active = activeKey === item.key;
+            return (
+              <button
+                key={item.href}
+                onClick={() => navigate(item.href)}
+                className={`relative rounded-xl px-3 py-2 text-sm font-bold transition-colors ${
+                  active
+                    ? "text-primary-foreground"
+                    : "text-muted-foreground hover:bg-muted/70 hover:text-foreground"
+                }`}
+                aria-current={active ? "page" : undefined}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="nav-pill"
+                    className="absolute inset-0 rounded-xl bg-primary shadow-sm ring-1 ring-inset ring-white/10"
+                    transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                  />
+                )}
+                <span className="relative z-10">{item.label}</span>
+              </button>
+            );
+          })}
           {user?.role === "ADMIN" && (
             <button
               onClick={() => navigate("/admin")}
-              className={`flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-bold transition-colors ${
+              className={`relative flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-bold transition-colors ${
                 activeKey === "admin"
-                  ? "bg-primary text-primary-foreground shadow-sm"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                  ? "text-primary-foreground"
+                  : "text-muted-foreground hover:bg-muted/70 hover:text-foreground"
               }`}
             >
-              <ShieldCheck className="h-4 w-4" />
-              لوحة الأدمن
+              {activeKey === "admin" && (
+                <motion.span
+                  layoutId="nav-pill"
+                  className="absolute inset-0 rounded-xl bg-primary shadow-sm"
+                  transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                />
+              )}
+              <ShieldCheck className="relative z-10 h-4 w-4" />
+              <span className="relative z-10">لوحة الأدمن</span>
             </button>
           )}
         </nav>
@@ -144,6 +201,27 @@ function Header() {
         {/* الإجراءات */}
         <div className="flex items-center gap-1.5">
           <ThemeToggle />
+          <button
+            type="button"
+            onClick={() => setMenuOpen((v) => !v)}
+            className={`h-11 w-11 items-center justify-center rounded-xl border border-border bg-card text-foreground transition-colors hover:bg-muted lg:hidden ${user ? "hidden" : "flex"}`}
+            aria-label={menuOpen ? "اقفل القائمة" : "افتح القائمة"}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+          >
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={menuOpen ? "close" : "open"}
+                initial={{ opacity: 0, rotate: -45, scale: 0.8 }}
+                animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                exit={{ opacity: 0, rotate: 45, scale: 0.8 }}
+                transition={{ duration: 0.2 }}
+                className="flex"
+              >
+                {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              </motion.span>
+            </AnimatePresence>
+          </button>
           {user ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -180,59 +258,73 @@ function Header() {
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <Button onClick={() => navigate("/login")} className="rounded-xl px-4 font-bold">
+            <Button
+              onClick={() => navigate("/login")}
+              className="h-10 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground"
+            >
               دخول
             </Button>
           )}
         </div>
       </div>
+
+      {/* قائمة الموبايل — بتنزل بحركة وتخرج بنفس الحركة */}
+      <AnimatePresence initial={false}>
+        {menuOpen && (
+          <motion.div
+            key="mobile-menu"
+            id="mobile-menu"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.3, ease: EASE_SOFT }}
+            className="overflow-hidden border-t border-border/70 bg-background/95 backdrop-blur-xl lg:hidden"
+          >
+            <nav className="mx-auto max-w-[1200px] px-4 py-3" aria-label="قائمة الموبايل">
+              {NAV_ITEMS.map((item, i) => (
+                <motion.button
+                  key={item.href}
+                  initial={{ opacity: 0, x: 16 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.28, delay: 0.04 + i * 0.05, ease: EASE_SOFT }}
+                  onClick={() => navigate(item.href)}
+                  className={`flex min-h-[48px] w-full items-center gap-3 rounded-xl px-3 text-start text-sm font-bold transition-colors ${
+                    activeKey === item.key
+                      ? "bg-primary/10 text-primary"
+                      : "text-muted-foreground hover:bg-muted/70"
+                  }`}
+                >
+                  <item.icon className="h-4 w-4" />
+                  {item.label}
+                </motion.button>
+              ))}
+              {user?.role === "ADMIN" && (
+                <motion.button
+                  initial={{ opacity: 0, x: 16 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.28, delay: 0.24, ease: EASE_SOFT }}
+                  onClick={() => navigate("/admin")}
+                  className="flex min-h-[48px] w-full items-center gap-3 rounded-xl px-3 text-start text-sm font-bold text-muted-foreground"
+                >
+                  <ShieldCheck className="h-4 w-4" /> لوحة الأدمن
+                </motion.button>
+              )}
+              {!user && (
+                <motion.button
+                  initial={{ opacity: 0, x: 16 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.28, delay: 0.24, ease: EASE_SOFT }}
+                  onClick={() => navigate("/login")}
+                  className="flex min-h-[48px] w-full items-center gap-3 rounded-xl px-3 text-start text-sm font-bold text-primary"
+                >
+                  <LogOut className="h-4 w-4" /> دخول
+                </motion.button>
+              )}
+            </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
-  );
-}
-
-// ─── النافيغيشن السفلي (موبايل) ──────────────────────────
-
-function BottomNav() {
-  const { route, navigate } = useRouter();
-  const { user } = useAuth();
-  const activeKey = route.segments[0] ?? "";
-
-  const items = [
-    ...NAV_ITEMS.map((i) => ({ ...i })),
-    { href: user ? "/my-results" : "/login", label: "حسابي", icon: UserIcon, key: "my-results" },
-  ];
-
-  return (
-    <nav
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-background/95 backdrop-blur-md md:hidden"
-      aria-label="التنقل السفلي"
-    >
-      <div className="mx-auto grid max-w-lg grid-cols-5 pb-safe">
-        {items.map((item) => {
-          const isActive = activeKey === item.key || (item.key === "" && activeKey === "");
-          const Icon = item.icon;
-          return (
-            <button
-              key={item.label}
-              onClick={() => navigate(item.href)}
-              className={`flex min-h-[56px] flex-col items-center justify-center gap-0.5 px-1 py-2 text-[11px] font-bold transition-colors ${
-                isActive ? "text-primary" : "text-muted-foreground"
-              }`}
-              aria-current={isActive ? "page" : undefined}
-            >
-              <span
-                className={`flex h-8 w-12 items-center justify-center rounded-xl transition-colors ${
-                  isActive ? "bg-primary/12" : ""
-                }`}
-              >
-                <Icon className={`h-5 w-5 ${isActive ? "stroke-[2.5]" : ""}`} />
-              </span>
-              {item.label}
-            </button>
-          );
-        })}
-      </div>
-    </nav>
   );
 }
 
@@ -246,11 +338,10 @@ function Footer() {
           <Logo size={32} />
           <div className="leading-tight">
             <p className="font-extrabold text-foreground">{APP_NAME}</p>
-            <p className="text-xs">تسقط الدراسة؟ إحنا لأ 😴📚</p>
           </div>
         </div>
         <p className="flex items-center gap-1.5 text-xs">
-          صُنع بـ <Heart className="h-3.5 w-3.5 fill-primary text-primary" /> لأعضاء المجموعة
+          صُنع بـ <Heart className="h-3.5 w-3.5 animate-bob fill-primary text-primary" /> لأعضاء المجموعة
         </p>
       </div>
     </footer>
@@ -259,15 +350,185 @@ function Footer() {
 
 // ─── الهيكل الكامل ───────────────────────────────────────
 
+// ─── شريط التنقل السفلي (موبايل) — زجاجي زي التطبيقات ───
+
+function MobileTabBar() {
+  const { route, navigate } = useRouter();
+  const { user, logout } = useAuth();
+  const { toast } = useToast();
+  const [moreOpen, setMoreOpen] = useState(false);
+  const activeKey = route.segments[0] ?? "";
+
+  // نقفل قائمة «المزيد» مع أي تنقّل
+  useEffect(() => {
+    setMoreOpen(false);
+  }, [route.path]);
+
+  if (!user) return null;
+
+  const tabs = [
+    { href: "/", label: "الرئيسية", icon: Home, key: "" },
+    { href: "/exams", label: "الامتحانات", icon: FileQuestion, key: "exams" },
+    { href: "/lectures", label: "المحاضرات", icon: Video, key: "lectures" },
+    { href: "/sections", label: "السكاشن", icon: ClipboardList, key: "sections" },
+  ];
+
+  const moreLinks = [
+    { href: "/files", label: "ملفات إضافية", icon: FolderOpen },
+    { href: "/summaries", label: "الملخصات", icon: FileText },
+    { href: "/my-results", label: "نتايجي", icon: Trophy },
+    ...(user.role === "ADMIN" ? [{ href: "/admin", label: "لوحة الأدمن", icon: ShieldCheck }] : []),
+  ];
+
+  const moreActive = moreLinks.some((l) => l.href === `/${activeKey}`);
+
+  async function handleLogout() {
+    setMoreOpen(false);
+    await logout();
+    toast({ title: "خرجت من حسابك، سلام! 👋" });
+    navigate("/");
+  }
+
+  return (
+    <div className="fixed inset-x-0 bottom-0 z-50 lg:hidden">
+      {/* قائمة المزيد */}
+      <AnimatePresence>
+        {moreOpen && (
+          <motion.div
+            key="more-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 -z-10 bg-ink-strong/25 backdrop-blur-sm"
+            onClick={() => setMoreOpen(false)}
+            aria-hidden
+          />
+        )}
+      </AnimatePresence>
+      <AnimatePresence>
+        {moreOpen && (
+          <motion.div
+            key="more-panel"
+            initial={{ opacity: 0, y: 16, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 12, scale: 0.98 }}
+            transition={{ duration: 0.24, ease: EASE_SOFT }}
+            className="mx-3 mb-2 overflow-hidden rounded-3xl border border-white/60 bg-card/75 p-1.5 shadow-[0_18px_50px_-18px_rgba(42,33,27,0.5)] backdrop-blur-2xl dark:border-white/10 dark:bg-card/60"
+          >
+            {moreLinks.map((link, i) => (
+              <motion.button
+                key={link.href}
+                initial={{ opacity: 0, x: 12 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.22, delay: 0.03 + i * 0.03, ease: EASE_SOFT }}
+                onClick={() => navigate(link.href)}
+                className={`flex min-h-[44px] w-full items-center gap-3 rounded-2xl px-3 text-start text-sm font-bold transition-colors ${
+                  route.path === link.href
+                    ? "bg-primary/10 text-primary"
+                    : "text-foreground hover:bg-muted/60"
+                }`}
+              >
+                <link.icon className="h-4.5 w-4.5 text-primary" />
+                {link.label}
+              </motion.button>
+            ))}
+            <button
+              onClick={handleLogout}
+              className="flex min-h-[44px] w-full items-center gap-3 rounded-2xl px-3 text-start text-sm font-bold text-destructive transition-colors hover:bg-destructive/10"
+            >
+              <LogOut className="h-4.5 w-4.5" /> تسجيل الخروج
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* الشريط الزجاجي */}
+      <div className="px-3" style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 12px)" }}>
+        <nav
+          aria-label="التنقل السفلي"
+          className="relative flex items-stretch gap-0.5 rounded-[26px] border border-white/60 bg-card/55 p-1.5 shadow-[0_12px_40px_-14px_rgba(42,33,27,0.45)] backdrop-blur-2xl dark:border-white/10 dark:bg-card/45"
+        >
+          {tabs.map((tab) => {
+            const active = activeKey === tab.key;
+            return (
+              <motion.button
+                key={tab.href}
+                onClick={() => navigate(tab.href)}
+                whileTap={{ scale: 0.94 }}
+                aria-current={active ? "page" : undefined}
+                className={`relative flex flex-1 flex-col items-center gap-1 rounded-[20px] px-1 py-2 text-[10px] font-bold transition-colors ${
+                  active ? "text-primary" : "text-muted-foreground"
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="mobile-tab-pill"
+                    className="absolute inset-0 rounded-[20px] bg-primary/12"
+                    transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                  />
+                )}
+                <tab.icon className="relative z-10 h-[22px] w-[22px]" />
+                <span className="relative z-10 leading-none">{tab.label}</span>
+              </motion.button>
+            );
+          })}
+
+          {/* المزيد */}
+          <motion.button
+            onClick={() => setMoreOpen((v) => !v)}
+            whileTap={{ scale: 0.94 }}
+            aria-expanded={moreOpen}
+            aria-label="المزيد"
+            className={`relative flex flex-1 flex-col items-center gap-1 rounded-[20px] px-1 py-2 text-[10px] font-bold transition-colors ${
+              moreOpen || moreActive ? "text-primary" : "text-muted-foreground"
+            }`}
+          >
+            {(moreOpen || moreActive) && (
+              <motion.span
+                layoutId="mobile-tab-pill"
+                className="absolute inset-0 rounded-[20px] bg-primary/12"
+                transition={{ type: "spring", stiffness: 420, damping: 34 }}
+              />
+            )}
+            <Menu className="relative z-10 h-[22px] w-[22px]" />
+            <span className="relative z-10 leading-none">المزيد</span>
+          </motion.button>
+        </nav>
+      </div>
+    </div>
+  );
+}
+
+// ترتيب الأقسام زي ما هي في الشريط — أساس اتجاه حركة الصفحات
+const PAGE_ORDER = ["", "exams", "lectures", "sections", "files", "summaries", "my-results"];
+
 export function AppShell({ children }: { children: ReactNode }) {
+  const { route } = useRouter();
+  const section = route.segments[0] ?? "";
+  const prevSection = useRef(section);
+
+  // اتجاه الحركة: -1 لو رايح لتاب على الشمال، +1 لو رايح لتاب على اليمين
+  let direction = 1;
+  if (prevSection.current !== section) {
+    const from = PAGE_ORDER.indexOf(prevSection.current);
+    const to = PAGE_ORDER.indexOf(section);
+    if (from !== -1 && to !== -1 && to > from) direction = -1;
+  }
+
+  useEffect(() => {
+    prevSection.current = section;
+  }, [section]);
+
   return (
     <div className="flex min-h-screen flex-col">
       <Header />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-28 pt-4 sm:px-6 md:pb-12 md:pt-8">
-        {children}
+      <main className="mx-auto w-full max-w-[1200px] flex-1 overflow-x-clip px-4 pb-28 pt-4 sm:px-6 md:pt-8 lg:pb-14">
+        <PageFade routeKey={route.path} direction={direction}>
+          {children}
+        </PageFade>
       </main>
       <Footer />
-      <BottomNav />
+      <MobileTabBar />
     </div>
   );
 }

@@ -13,6 +13,9 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatArabicDate } from "@/components/app/shared/format";
+import { EmptyState } from "@/components/app/shared/empty-state";
+import { PageHeading } from "@/components/app/shared/page-heading";
+import { useRouter } from "@/components/app/router";
 import { ContentViewer } from "@/components/app/shared/pdf-viewer";
 import type { SummaryItem } from "@/lib/types";
 
@@ -24,6 +27,7 @@ async function fetchSummaries(): Promise<SummaryItem[]> {
 }
 
 export function SummariesView() {
+  const { navigate } = useRouter();
   const [search, setSearch] = useState("");
   const [viewer, setViewer] = useState<{ title: string; url: string } | null>(null);
   const { data: summaries, isLoading } = useQuery({ queryKey: ["summaries"], queryFn: fetchSummaries });
@@ -51,15 +55,11 @@ export function SummariesView() {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center gap-3">
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/12 text-primary">
-          <FileText className="h-6 w-6" />
-        </div>
-        <div>
-          <h1 className="text-xl font-black md:text-2xl">الملخصات</h1>
-          <p className="text-sm text-muted-foreground">ملخصات PDF — اقرا من التطبيق أو حمّل على طول</p>
-        </div>
-      </div>
+      <PageHeading
+        icon={FileText}
+        title="الملخصات"
+        subtitle="ملخصات PDF — اقرا من التطبيق أو حمّل على طول"
+      />
 
       {/* البحث */}
       <div className="relative max-w-xl">
@@ -102,9 +102,10 @@ export function SummariesView() {
                   key={summary.id}
                   initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
+                  whileHover={{ y: -3 }}
                   transition={{ duration: 0.3, delay: Math.min(i * 0.06, 0.3) }}
                 >
-                  <Card className="h-full border-border/70 shadow-sm">
+                  <Card className="shine h-full border-border/70 shadow-sm">
                     <CardContent className="flex h-full flex-col gap-3 p-4 sm:p-5">
                       <div className="space-y-1">
                         <h3 className="font-black leading-snug">{summary.title}</h3>
@@ -134,19 +135,17 @@ export function SummariesView() {
           </section>
         ))
       ) : (
-        <Card>
-          <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-            <SearchX className="h-12 w-12 text-muted-foreground/50" />
-            <p className="font-bold text-muted-foreground">
-              {search ? `مفيش نتايج للبحث «${search}»` : "لسه مفيش ملخصات — استنى الأدمن يضيف 📝"}
-            </p>
-            {search && (
-              <Button onClick={() => setSearch("")} variant="secondary" className="rounded-xl font-bold">
-                امسح البحث
-              </Button>
-            )}
-          </CardContent>
-        </Card>
+        <EmptyState
+          icon={SearchX}
+          title={search ? `مفيش نتايج للبحث «${search}»` : "لسه مفيش ملخصات"}
+          description={
+            search
+              ? "جرّب كلمة تانية أو امسح البحث."
+              : "أول ما ينزل ملخص جديد هتلاقيه هنا."
+          }
+          actionLabel={search ? "امسح البحث" : "رجّع للرئيسية"}
+          onAction={() => (search ? setSearch("") : navigate("/"))}
+        />
       )}
 
       <ContentViewer

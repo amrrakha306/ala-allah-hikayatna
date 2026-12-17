@@ -6,6 +6,7 @@
 import { PrismaClient } from "@prisma/client";
 import { hashPassword } from "../src/lib/password";
 import { writeFileSync, mkdirSync, existsSync } from "fs";
+import { join } from "path";
 
 const db = new PrismaClient();
 
@@ -51,7 +52,8 @@ function buildPdf(title: string, lines: string[]): Buffer {
 async function main() {
   console.log("🌱 بدء تهيئة البيانات...");
 
-  const uploadsDir = "/home/z/my-project/public/uploads";
+  // مسار نسبي من جذر المشروع — يعمل على أي جهاز
+  const uploadsDir = join(process.cwd(), "public", "uploads");
   if (!existsSync(uploadsDir)) mkdirSync(uploadsDir, { recursive: true });
 
   // ملفات PDF تجريبية

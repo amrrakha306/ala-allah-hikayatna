@@ -42,9 +42,11 @@ const STATUS_AR: Record<AdminResultRow["status"], string> = {
   IN_PROGRESS: "جارية",
 };
 
-/** تحويل قيمة خلية CSV: تلف بين علامتي تنصيص مع تهريب التنصيص الداخلية */
+/** تحويل قيمة خلية CSV: تلف بين علامتي تنصيص مع تهريب التنصيص الداخلية
+ *  + منع بدء الخلية بـ = أو + أو - أو @ (CSV injection في إكسل) */
 function csvCell(value: string): string {
-  return `"${value.replace(/"/g, '""')}"`;
+  const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+  return `"${safe.replace(/"/g, '""')}"`;
 }
 
 /** توليد ملف CSV وتنزيله — مع BOM عشان إكسل يقرا العربي صح */

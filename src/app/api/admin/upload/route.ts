@@ -34,6 +34,12 @@ export async function POST(req: NextRequest) {
 
     const fileName = `${randomUUID()}.pdf`;
     const buffer = Buffer.from(await file.arrayBuffer());
+
+    // تحقق من البصمة الفعلية للملف — نوع MIME القادم من المتصفح مش كفاية
+    if (buffer.subarray(0, 5).toString("latin1") !== "%PDF-") {
+      return NextResponse.json({ error: "الملف مش PDF صحيح" }, { status: 400 });
+    }
+
     await writeFile(path.join(uploadsDir, fileName), buffer);
 
     return NextResponse.json({ url: `/uploads/${fileName}` }, { status: 201 });

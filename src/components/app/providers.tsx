@@ -38,11 +38,17 @@ function getQueryClient() {
 
 // ─── سياق المصادقة ───────────────────────────────────────
 
+/** خيارات بعد نجاح الطلب: نقدر نأخر تحديث حالة الدخول شوية (للأنيميشن) */
+export interface AuthSuccessOptions {
+  onSuccess?: () => void;
+  delayUserMs?: number;
+}
+
 interface AuthContextValue {
   user: PublicUser | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<PublicUser>;
-  register: (name: string, email: string, password: string) => Promise<PublicUser>;
+  login: (email: string, password: string, opts?: AuthSuccessOptions) => Promise<PublicUser>;
+  register: (name: string, email: string, password: string, opts?: AuthSuccessOptions) => Promise<PublicUser>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
 }
@@ -75,29 +81,40 @@ function AuthProvider({ children }: { children: ReactNode }) {
     refresh();
   }, [refresh]);
 
-  const login = useCallback(async (email: string, password: string) => {
-    const res = await fetch("/api/auth/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error ?? "حصل خطأ في تسجيل الدخول");
-    setUser(data.user);
-    return data.user as PublicUser;
-  }, []);
+  const login = useCallback(
+    async (email: string, password: string, opts?: AuthSuccessOptions) => {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "حصل خطأ في تسجيل الدخول");
+      // نأخر تفعيل الجلسة لو طالبين أنيميشن نجاح
+      opts?.onSuccess?.();
+      if (opts?.delayUserMs) await new Promise((r) => setTimeout(r, opts.delayUserMs));
+      setUser(data.user);
+      return data.user as PublicUser;
+    },
+    []
+  );
 
-  const register = useCallback(async (name: string, email: string, password: string) => {
-    const res = await fetch("/api/auth/register", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, email, password }),
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error ?? "حصل خطأ في التسجيل");
-    setUser(data.user);
-    return data.user as PublicUser;
-  }, []);
+  const register = useCallback(
+    async (name: string, email: string, password: string, opts?: AuthSuccessOptions) => {
+      const res = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "حصل خطأ في التسجيل");
+      opts?.onSuccess?.();
+      if (opts?.delayUserMs) await new Promise((r) => setTimeout(r, opts.delayUserMs));
+      setUser(data.user);
+      return data.user as PublicUser;
+    },
+    []
+  );
 
   const logout = useCallback(async () => {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -115,6 +132,8 @@ function AuthProvider({ children }: { children: ReactNode }) {
 
 function ServiceWorkerRegistrar() {
   useEffect(() => {
+    // النسخة الثابتة (GitHub Pages) بدون Service Worker
+    if (process.env.NEXT_PUBLIC_DEMO === "1") return;
     if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
       navigator.serviceWorker.register("/sw.js").catch((err) => {
         console.warn("SW registration failed:", err);

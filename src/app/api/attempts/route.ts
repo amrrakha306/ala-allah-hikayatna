@@ -37,15 +37,7 @@ export async function POST(req: NextRequest) {
     }
     const fresh = await db.attempt.findMany({ where: { userId: user.id, examId } });
 
-    // منع تجاوز عدد المحاولات المسموحة
-    if (fresh.length >= exam.maxAttempts) {
-      return NextResponse.json(
-        { error: `خلصت محاولاتك في الامتحان ده (${exam.maxAttempts} من ${exam.maxAttempts})` },
-        { status: 409 }
-      );
-    }
-
-    // في محاولة جارية؟ → استكملها
+    // في محاولة جارية؟ → استكملها (قبل فحص عدد المحاولات، عشان ميتقفلش عليه)
     const active = fresh.find((a) => a.status === "IN_PROGRESS");
     if (active) {
       const savedAnswers = await db.answer.findMany({
@@ -69,7 +61,16 @@ export async function POST(req: NextRequest) {
           points: q.points,
         })),
         savedAnswers,
+        examTitle: exam.title,
       });
+    }
+
+    // منع تجاوز عدد المحاولات المسموحة (بعد التأكد إن مفيش محاولة جارية)
+    if (fresh.length >= exam.maxAttempts) {
+      return NextResponse.json(
+        { error: `خلصت محاولاتك في الامتحان ده (${exam.maxAttempts} من ${exam.maxAttempts})` },
+        { status: 409 }
+      );
     }
 
     // محاولة جديدة
@@ -95,6 +96,7 @@ export async function POST(req: NextRequest) {
         points: q.points,
       })),
       savedAnswers: [],
+      examTitle: exam.title,
     }, { status: 201 });
   } catch (err) {
     console.error("start attempt error:", err);

@@ -5,6 +5,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
+import { isMaterialKind, isMaterialScope } from "@/lib/materials";
 
 /** الروابط المقبولة: ملف مرفوع (/uploads/...) أو رابط http(s) خارجي */
 function isValidContentUrl(url: string): boolean {
@@ -22,6 +23,8 @@ export async function POST(req: NextRequest) {
     const description = String(body?.description ?? "").trim() || null;
     const videoUrl = String(body?.videoUrl ?? "").trim() || null;
     const pdfUrl = String(body?.pdfUrl ?? "").trim() || null;
+    const scope = isMaterialScope(body?.scope) ? body.scope : "LECTURE";
+    const kind = isMaterialKind(body?.kind) ? body.kind : "FILE";
 
     if (title.length < 3) return NextResponse.json({ error: "عنوان المحاضرة قصير جدًا" }, { status: 400 });
     if (title.length > 200)
@@ -37,7 +40,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "الرابط غير صحيح" }, { status: 400 });
 
     const lecture = await db.lecture.create({
-      data: { title, subject, description, videoUrl, pdfUrl },
+      data: { title, subject, description, scope, kind, videoUrl, pdfUrl },
     });
 
     return NextResponse.json(
@@ -47,6 +50,8 @@ export async function POST(req: NextRequest) {
           title: lecture.title,
           subject: lecture.subject,
           description: lecture.description,
+          scope: lecture.scope,
+          kind: lecture.kind,
           videoUrl: lecture.videoUrl,
           pdfUrl: lecture.pdfUrl,
           createdAt: lecture.createdAt.toISOString(),

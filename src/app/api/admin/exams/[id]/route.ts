@@ -62,6 +62,9 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     if (body?.published !== undefined) {
       data.published = Boolean(body.published);
     }
+    if (body?.scope !== undefined) {
+      data.scope = String(body.scope).toUpperCase() === "SECTION" ? "SECTION" : "LECTURE";
+    }
 
     const exam = await db.exam.update({ where: { id }, data });
     return NextResponse.json({ exam: { id: exam.id, published: exam.published } });

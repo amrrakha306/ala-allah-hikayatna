@@ -6,8 +6,13 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-cairo), "Segoe UI", Tahoma, system-ui, sans-serif;
+  --font-sans: var(--font-plex), "Segoe UI", Tahoma, system-ui, sans-serif;
   --font-mono: ui-monospace, monospace;
+  --color-ink: var(--ink);
+  --color-ink-strong: var(--ink-strong);
+  --color-ink-muted: var(--ink-muted);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -41,49 +46,85 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --shadow-card: var(--shadow-card);
+  --shadow-float: var(--shadow-float);
+  --color-on-panel: var(--on-panel);
+  --color-on-panel-strong: var(--on-panel-strong);
+  --color-on-panel-muted: var(--on-panel-muted);
+  --color-gold: var(--gold);
 }
 
 /* ═══════════════════════════════════════════════════════
-   الهوية البصرية — ألوان مستوحاة من صورة الجروب 🐱
-   بيج دافئ + بني ذهبي + كريمي (الوضع النهاري)
+   توكنز الهوية — ملف واحد لكل الألوان والمسافات والظلال
+   بني #6B5642 · غامق #2A211B · كريمي #F7F2EA
+   نجاح #4C7A3F · تحذير #B4762A
    ═══════════════════════════════════════════════════════ */
 :root {
-  --radius: 0.75rem;
-  --background: #f6f1e9;
-  --foreground: #2e2620;
+  /* المسافات والانحناء والظل */
+  --space-unit: 8px;
+  --radius: 12px;
+  --shadow-card: 0 1px 2px rgba(42, 33, 27, 0.05), 0 8px 24px -16px rgba(42, 33, 27, 0.18);
+  --shadow-float: 0 2px 4px rgba(42, 33, 27, 0.06), 0 16px 40px -24px rgba(42, 33, 27, 0.28);
+
+  /* الألوان */
+  --brand: #6b5642;
+  --brand-dark: #2a211b;
+  --cream: #f7f2ea;
+  --success: #4c7a3f;
+  --warning: #b4762a;
+
+  /* نصوص فوق اللوحة الغامقة — كلها تعدّي 4.5:1 */
+  --on-panel: #f7f2ea;
+  --on-panel-strong: #fbf6ec;
+  --on-panel-muted: #ded3c2;
+  --gold: #ebc68c;
+
+  --background: #f7f2ea;
+  --foreground: #2a211b;
   --card: #fffcf7;
-  --card-foreground: #2e2620;
+  --card-foreground: #2a211b;
   --popover: #fffcf7;
-  --popover-foreground: #2e2620;
-  --primary: #8b7355;
-  --primary-foreground: #fdf9f3;
-  --secondary: #ece3d4;
-  --secondary-foreground: #5a4c3c;
-  --muted: #efe8dc;
-  --muted-foreground: #8a7a67;
-  --accent: #efe4cf;
-  --accent-foreground: #6b4423;
-  --destructive: #b3413a;
-  --border: #e3d8c6;
-  --input: #e3d8c6;
-  --ring: #a68b5b;
-  --chart-1: #8b7355;
-  --chart-2: #a68b5b;
-  --chart-3: #8b6914;
-  --chart-4: #6b4423;
-  --chart-5: #7a5c3e;
-  --sidebar: #f9f5ee;
-  --sidebar-foreground: #2e2620;
-  --sidebar-primary: #8b7355;
-  --sidebar-primary-foreground: #fdf9f3;
-  --sidebar-accent: #ece3d4;
-  --sidebar-accent-foreground: #5a4c3c;
-  --sidebar-border: #e3d8c6;
-  --sidebar-ring: #a68b5b;
+  --popover-foreground: #2a211b;
+  --primary: #6b5642;
+  --primary-foreground: #ffffff;
+  --secondary: #efe6d8;
+  --secondary-foreground: #4a3c2e;
+  --muted: #efe6d8;
+  --muted-foreground: #6b615d; /* 5.4:1 على الكريمي */
+  --accent: #ece0cd;
+  --accent-foreground: #54412f;
+  --destructive: #a53c34;
+  --border: #e3d9c9;
+  --input: #e3d9c9;
+  --ring: #6b5642;
+  --chart-1: #6b5642;
+  --chart-2: #b4762a;
+  --chart-3: #4c7a3f;
+  --chart-4: #8c7258;
+  --chart-5: #2a211b;
+  --sidebar: #fbf7f0;
+  --sidebar-foreground: #2a211b;
+  --sidebar-primary: #6b5642;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #efe6d8;
+  --sidebar-accent-foreground: #4a3c2e;
+  --sidebar-border: #e3d9c9;
+  --sidebar-ring: #6b5642;
+
+  /* نصوص الصفحة التعريفية */
+  --ink-strong: #1a1310;
+  --ink: #2a211b;
+  --ink-muted: #6b615d;
 }
 
 /* الوضع الليلي — بني دافئ غامق */
 .dark {
+  --brand: #c9a97e;
+  --brand-dark: #15100c;
+  --cream: #191410;
+  --success: #7fb08c;
+  --warning: #d9a35e;
+
   --background: #191410;
   --foreground: #ece4d6;
   --card: #221c16;
@@ -91,42 +132,124 @@
   --popover: #221c16;
   --popover-foreground: #ece4d6;
   --primary: #c9a97e;
-  --primary-foreground: #241d15;
+  --primary-foreground: #231b13;
   --secondary: #2c251d;
-  --secondary-foreground: #d9cdbb;
+  --secondary-foreground: #e0d4c2;
   --muted: #262019;
-  --muted-foreground: #a5947e;
+  --muted-foreground: #b8a992;
   --accent: #322a20;
-  --accent-foreground: #e0cfae;
+  --accent-foreground: #e8d7b8;
   --destructive: #e07a70;
-  --border: #362e23;
-  --input: #362e23;
+  --border: #3a3025;
+  --input: #3a3025;
   --ring: #c9a97e;
   --chart-1: #c9a97e;
-  --chart-2: #a68b5b;
-  --chart-3: #d4b36a;
-  --chart-4: #9a7b54;
-  --chart-5: #b39368;
+  --chart-2: #d9a35e;
+  --chart-3: #7fb08c;
+  --chart-4: #a9906d;
+  --chart-5: #ece4d6;
   --sidebar: #1e1812;
   --sidebar-foreground: #ece4d6;
   --sidebar-primary: #c9a97e;
-  --sidebar-primary-foreground: #241d15;
+  --sidebar-primary-foreground: #231b13;
   --sidebar-accent: #2c251d;
-  --sidebar-accent-foreground: #d9cdbb;
-  --sidebar-border: #362e23;
+  --sidebar-accent-foreground: #e0d4c2;
+  --sidebar-border: #3a3025;
   --sidebar-ring: #c9a97e;
+
+  --ink-strong: #f7f1e6;
+  --ink: #e9e0d2;
+  --ink-muted: #b8a992;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px -16px rgba(0, 0, 0, 0.6);
+  --shadow-float: 0 2px 4px rgba(0, 0, 0, 0.45), 0 16px 40px -24px rgba(0, 0, 0, 0.7);
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
   body {
     @apply bg-background text-foreground;
+    font-family: var(--font-plex), var(--font-sans);
+    text-rendering: optimizeLegibility;
+    /* تدرج خفيف يمنع إحساس الخلفية المسطحة */
+    background-image: radial-gradient(
+      900px 480px at 100% -8%,
+      rgba(180, 118, 42, 0.055),
+      transparent 62%
+    );
+    background-attachment: fixed;
+  }
+  .dark body {
+    background-image: radial-gradient(
+      900px 480px at 100% -8%,
+      rgba(217, 163, 94, 0.05),
+      transparent 62%
+    );
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--primary) 22%, transparent);
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-cairo), var(--font-plex), sans-serif;
+    font-weight: 700;
+    color: var(--ink-strong);
+    letter-spacing: -0.01em;
   }
   html {
     scroll-behavior: smooth;
   }
+  /* حلقة تركيز واضحة للكيبورد */
+  :where(a, button, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: 8px;
+  }
+  /* الخانات: إطار داخلي هادي بدل الأوت لاين السميك */
+  input:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent);
+  }
+}
+
+/* ─── خطوط: Cairo للعناوين + IBM Plex Sans Arabic للمتن ─── */
+.font-display-ar {
+  font-family: var(--font-cairo), "Segoe UI", Tahoma, sans-serif;
+  font-weight: 700;
+}
+.font-body-ar {
+  font-family: var(--font-plex), var(--font-cairo), "Segoe UI", Tahoma, sans-serif;
+}
+
+/* ─── خانة بليبل عائم (RTL) ─────────────────────────────── */
+.field {
+  position: relative;
+}
+.field > .field-label {
+  position: absolute;
+  inset-inline-start: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding-inline: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  background: var(--field-bg, var(--card));
+  pointer-events: none;
+  transition: top 180ms ease, font-size 180ms ease, color 180ms ease;
+}
+.field > input:focus + .field-label,
+.field > input:not(:placeholder-shown) + .field-label {
+  top: 0;
+  transform: translateY(-50%);
+  font-size: 11px;
+  color: var(--primary);
+}
+.field > input:focus + .field-label {
+  color: var(--primary);
 }
 
 /* ─── اسكرول بار أنيق للقوائم الطويلة ─────────────────── */
@@ -161,8 +284,8 @@
 /* ─── تدرج خلفية دافئ للهيرو ─────────────────────────── */
 .hero-warm {
   background:
-    radial-gradient(1200px 500px at 85% -10%, rgba(139, 115, 85, 0.16), transparent),
-    radial-gradient(900px 400px at 10% 110%, rgba(166, 139, 91, 0.13), transparent);
+    radial-gradient(1200px 500px at 85% -10%, rgba(107, 86, 66, 0.1), transparent),
+    radial-gradient(900px 400px at 10% 110%, rgba(180, 118, 42, 0.08), transparent);
 }
 .dark .hero-warm {
   background:
@@ -170,7 +293,632 @@
     radial-gradient(900px 400px at 10% 110%, rgba(166, 139, 91, 0.07), transparent);
 }
 
+/* ─── احترام تقليل الحركة ──────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 /* منع تحديد النص العشوائي على الأزرار */
-button, [role="button"] {
+button,
+[role="button"] {
   -webkit-tap-highlight-color: transparent;
+}
+
+/* ═══════════════════════════════════════════════════════
+   نظام الحركة — كل الحركات والأفكتات من هنا
+   المدة والمنحنى موحّدين عشان الإحساس يبقى واحد في كل صفحة
+   ═══════════════════════════════════════════════════════ */
+:root {
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-fast: 160ms;
+  --dur-base: 280ms;
+  --dur-slow: 600ms;
+}
+
+/* ─── الحركات ─────────────────────────────────────────── */
+@keyframes fb-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+@keyframes fb-bob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-2deg);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0) rotate(2deg);
+  }
+}
+@keyframes fb-drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(26px, -20px, 0) scale(1.08);
+  }
+  100% {
+    transform: translate3d(-18px, 14px, 0) scale(0.96);
+  }
+}
+@keyframes fb-aurora {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+@keyframes fb-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+@keyframes fb-shine {
+  0% {
+    transform: translateX(-140%) skewX(-14deg);
+  }
+  100% {
+    transform: translateX(260%) skewX(-14deg);
+  }
+}
+@keyframes fb-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes fb-grow-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes fb-spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes fb-view-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+@keyframes fb-sweep {
+  0% {
+    transform: translateX(-120%) skewX(12deg);
+  }
+  55%,
+  100% {
+    transform: translateX(320%) skewX(12deg);
+  }
+}
+@keyframes fb-ring {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 34%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 12px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+.animate-float {
+  animation: fb-float 6s ease-in-out infinite;
+}
+.animate-float-slow {
+  animation: fb-float 9s ease-in-out infinite;
+}
+.animate-bob {
+  animation: fb-bob 5s ease-in-out infinite;
+}
+.animate-drift {
+  animation: fb-drift 18s var(--ease-soft) infinite alternate;
+}
+.animate-drift-slow {
+  animation: fb-drift 26s var(--ease-soft) infinite alternate;
+}
+.animate-spin-slow {
+  animation: fb-spin-slow 22s linear infinite;
+}
+.animate-shine-slow {
+  animation: fb-sweep 7s var(--ease-soft) infinite;
+}
+.animate-pop {
+  animation: fb-pop var(--dur-base) var(--ease-bounce) both;
+}
+.animate-ring {
+  animation: fb-ring 2.4s ease-out infinite;
+}
+.animate-grow-x {
+  transform-origin: right center;
+  animation: fb-grow-x 900ms var(--ease-soft) both;
+}
+.view-enter {
+  animation: fb-view-in var(--dur-slow) var(--ease-soft) both;
+}
+
+/* ─── هالة دافئة بتتحرك خلف المحتوى ───────────────────── */
+.aurora-warm {
+  background:
+    radial-gradient(45% 55% at 20% 25%, rgba(180, 118, 42, 0.16), transparent 70%),
+    radial-gradient(50% 60% at 80% 20%, rgba(107, 86, 66, 0.16), transparent 70%),
+    radial-gradient(45% 55% at 60% 90%, rgba(76, 122, 63, 0.12), transparent 70%);
+  background-size: 180% 180%;
+  animation: fb-aurora 16s ease-in-out infinite;
+}
+.dark .aurora-warm {
+  background:
+    radial-gradient(45% 55% at 20% 25%, rgba(217, 163, 94, 0.14), transparent 70%),
+    radial-gradient(50% 60% at 80% 20%, rgba(201, 169, 126, 0.13), transparent 70%),
+    radial-gradient(45% 55% at 60% 90%, rgba(127, 176, 140, 0.1), transparent 70%);
+  background-size: 180% 180%;
+}
+
+/* ─── لوحة البراند الغامقة (الهيرو) ───────────────────── */
+.brand-panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #f7f2ea;
+  background:
+    radial-gradient(120% 90% at 88% -15%, rgba(201, 169, 126, 0.32), transparent 62%),
+    radial-gradient(105% 95% at 8% 112%, rgba(180, 118, 42, 0.3), transparent 62%),
+    linear-gradient(158deg, #322820 0%, #241c16 46%, #1a1411 100%);
+  background-size: 165% 165%, 165% 165%, 100% 100%;
+  animation: fb-aurora 24s ease-in-out infinite;
+}
+/* في الوضع الليلي اللوحة تفضل أفتح من الخلفية عشان تبان */
+.dark .brand-panel {
+  background:
+    radial-gradient(120% 90% at 88% -15%, rgba(217, 163, 94, 0.28), transparent 62%),
+    radial-gradient(105% 95% at 8% 112%, rgba(180, 118, 42, 0.24), transparent 62%),
+    linear-gradient(158deg, #3c2f24 0%, #2d241c 46%, #251e18 100%);
+  border-color: rgba(235, 198, 140, 0.18);
+  box-shadow: 0 30px 70px -50px rgba(0, 0, 0, 0.9);
+}
+/* شبكة رفيعة تعطي إحساس البراند */
+.brand-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgba(247, 242, 234, 0.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(247, 242, 234, 0.028) 1px, transparent 1px);
+  background-size: 64px 64px;
+  -webkit-mask-image: radial-gradient(85% 80% at 50% 42%, #000 12%, transparent 88%);
+  mask-image: radial-gradient(85% 80% at 50% 42%, #000 12%, transparent 88%);
+}
+/* ضوء علوي */
+.brand-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(65% 42% at 50% -6%, rgba(247, 242, 234, 0.13), transparent 72%);
+  pointer-events: none;
+}
+
+/* ─── نص بتدرّج ذهبي ──────────────────────────────────── */
+.text-brand-gradient {
+  background: linear-gradient(100deg, #e9c894 0%, #cbaa7d 32%, #f5e2bd 52%, #cbaa7d 72%, #e9c894 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: fb-aurora 14s ease-in-out infinite;
+}
+
+/* ─── زر كريمي على الخلفية الغامقة ─────────────────────── */
+.btn-cream {
+  background: linear-gradient(180deg, #fffdf9, #efe3d0);
+  color: #241c16;
+  box-shadow:
+    0 14px 34px -16px rgba(0, 0, 0, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+.btn-cream:hover {
+  background: linear-gradient(180deg, #ffffff, #f4e9d8);
+}
+
+/* ─── لمعة تمرّ على الكارت عند الهوفر ─────────────────── */
+.shine {
+  position: relative;
+  overflow: hidden;
+}
+.shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.35) 50%,
+    transparent 80%
+  );
+  transform: translateX(-140%) skewX(-14deg);
+  pointer-events: none;
+}
+.dark .shine::after {
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.12) 50%,
+    transparent 80%
+  );
+}
+@media (hover: hover) {
+  .shine:hover::after {
+    animation: fb-shine 780ms var(--ease-soft);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   أسطح المحتوى — سطح فاتح، لابل صغير، وخط ذهبي
+   ═══════════════════════════════════════════════════════ */
+.surface {
+  background:
+    linear-gradient(178deg, #fffdfa 0%, #fffcf7 100%);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+}
+.dark .surface {
+  background: linear-gradient(178deg, #251e18 0%, #221c16 100%);
+}
+.surface-hover {
+  transition:
+    transform var(--dur-base) var(--ease-soft),
+    box-shadow var(--dur-base) var(--ease-soft),
+    border-color var(--dur-base) var(--ease-soft);
+}
+@media (hover: hover) {
+  .surface-hover:hover {
+    border-color: color-mix(in srgb, var(--primary) 28%, var(--border));
+    box-shadow: var(--shadow-float);
+  }
+}
+
+/* لابل صغير فوق عنوان القسم */
+.eyebrow {
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  color: color-mix(in srgb, var(--brand) 55%, var(--warning));
+}
+.dark .eyebrow {
+  color: var(--gold);
+}
+
+/* خط فاصل ذهبي رفيع */
+.rule-gold {
+  height: 1px;
+  background: linear-gradient(
+    to left,
+    color-mix(in srgb, var(--warning) 45%, transparent),
+    transparent
+  );
+}
+
+/* ─── الكروت: نفس الإحساس في كل صفحة ──────────────────── */
+[data-slot="card"] {
+  background-image: linear-gradient(178deg, #fffefb 0%, #fffcf7 100%);
+  border-radius: 16px;
+  transition:
+    transform var(--dur-base) var(--ease-soft),
+    box-shadow var(--dur-base) var(--ease-soft),
+    border-color var(--dur-base) var(--ease-soft);
+}
+.dark [data-slot="card"] {
+  background-image: linear-gradient(178deg, #251e18 0%, #221c16 100%);
+}
+@media (hover: hover) {
+  [data-slot="card"]:hover {
+    box-shadow: var(--shadow-float);
+    border-color: color-mix(in srgb, var(--primary) 26%, var(--border));
+  }
+}
+
+/* ─── الأزرار: ضغطة + لمعة ────────────────────────────── */
+[data-slot="button"] {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform var(--dur-fast) var(--ease-soft),
+    background-color var(--dur-fast) ease,
+    box-shadow var(--dur-base) var(--ease-soft),
+    color var(--dur-fast) ease;
+}
+[data-slot="button"]::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: translateX(-140%) skewX(-14deg);
+  pointer-events: none;
+  opacity: 0;
+}
+@media (hover: hover) {
+  [data-slot="button"]:hover::after {
+    opacity: 1;
+    animation: fb-shine 720ms var(--ease-soft);
+  }
+}
+[data-slot="button"]:active {
+  transform: scale(0.975);
+}
+
+/* ─── الهياكل المؤقتة: لمعة بدل النبض ────────────────── */
+[data-slot="skeleton"] {
+  background-image: linear-gradient(
+    90deg,
+    var(--muted) 0%,
+    color-mix(in srgb, var(--card) 70%, var(--muted)) 45%,
+    var(--muted) 90%
+  );
+  background-size: 220% 100%;
+  animation: fb-shimmer 1.5s linear infinite;
+}
+
+/* ─── أشرطة التقدم تنمو بدل ما تظهر فجأة ─────────────── */
+.bar-grow {
+  transform-origin: right center;
+  animation: fb-grow-x 950ms var(--ease-soft) both;
+}
+
+/* ─── روابط الناف بار: خط بينمو تحت العنصر ────────────── */
+.nav-underline::after {
+  content: "";
+  position: absolute;
+  bottom: 3px;
+  inset-inline: 14px;
+  height: 2px;
+  border-radius: 999px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform var(--dur-base) var(--ease-soft);
+}
+@media (hover: hover) {
+  .nav-underline:hover::after {
+    transform: scaleX(1);
+  }
+}
+
+/* ─── دخول متتابع لعناصر القوائم (من غير JS) ─────────── */
+.stagger-children > * {
+  animation: fb-view-in var(--dur-slow) var(--ease-soft) both;
+}
+.stagger-children > *:nth-child(1) {
+  animation-delay: 40ms;
+}
+.stagger-children > *:nth-child(2) {
+  animation-delay: 100ms;
+}
+.stagger-children > *:nth-child(3) {
+  animation-delay: 160ms;
+}
+.stagger-children > *:nth-child(4) {
+  animation-delay: 220ms;
+}
+.stagger-children > *:nth-child(5) {
+  animation-delay: 280ms;
+}
+.stagger-children > *:nth-child(n + 6) {
+  animation-delay: 340ms;
+}
+
+/* ═══════════════════════════════════════════════════════
+   اللمسة السائلة — بلوب بيتغيّر شكله + إطار ضوء بيلف
+   ═══════════════════════════════════════════════════════ */
+@property --liquid-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes fb-blob {
+  0%,
+  100% {
+    border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%;
+    transform: rotate(0deg) scale(1);
+  }
+  33% {
+    border-radius: 66% 34% 38% 62% / 57% 63% 37% 43%;
+    transform: rotate(14deg) scale(1.05);
+  }
+  66% {
+    border-radius: 34% 66% 59% 41% / 32% 49% 51% 68%;
+    transform: rotate(-10deg) scale(0.96);
+  }
+}
+@keyframes fb-liquid-spin {
+  to {
+    --liquid-angle: 360deg;
+  }
+}
+
+/* بلوب سائل — حط لونه بـ bg-[...] والباقي من هنا */
+.liquid-blob {
+  border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%;
+  animation: fb-blob 14s ease-in-out infinite;
+  will-change: border-radius, transform;
+}
+.liquid-blob-slow {
+  animation-duration: 22s;
+  animation-direction: alternate-reverse;
+}
+.liquid-blob-fast {
+  animation-duration: 9s;
+  animation-direction: alternate;
+}
+
+/* كارت سائل: سطح كريمي + إطار ضوء بيلف عليه + هالة جوه */
+.liquid-card,
+.liquid-card-soft {
+  position: relative;
+  isolation: isolate;
+  border-radius: 26px;
+  background: linear-gradient(168deg, #fffefc 0%, #fdf7ef 100%);
+  box-shadow:
+    0 1px 2px rgba(42, 33, 27, 0.05),
+    0 26px 60px -38px rgba(42, 33, 27, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+/* صفحة الدخول فاتحة في الوضعين، فالكارت يفضل فاتح كمان */
+/* الإطار: شعاع ذهبي بيلف على الحدود */
+.liquid-card::before,
+.liquid-card-soft::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--liquid-angle),
+    transparent 0 58%,
+    rgba(180, 118, 42, 0.5) 72%,
+    rgba(235, 198, 140, 0.85) 80%,
+    transparent 92%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: fb-liquid-spin 11s linear infinite;
+  pointer-events: none;
+}
+.dark .liquid-card::before,
+.dark .liquid-card-soft::before {
+  background: conic-gradient(
+    from var(--liquid-angle),
+    transparent 0 58%,
+    rgba(201, 169, 126, 0.45) 72%,
+    rgba(235, 198, 140, 0.75) 80%,
+    transparent 92%
+  );
+}
+/* هالة ذهبية باردة جوّه الكارت */
+.liquid-card::after,
+.liquid-card-soft::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background:
+    radial-gradient(70% 45% at 85% -10%, rgba(235, 198, 140, 0.3), transparent 70%),
+    radial-gradient(60% 40% at 5% 108%, rgba(107, 86, 66, 0.12), transparent 72%);
+  pointer-events: none;
+}
+
+/* نسخة تتبع الوضع الليلي: كريمي نهارًا، بني داكن ليلًا (لصفحات المحتوى) */
+.dark .liquid-card-soft {
+  background: linear-gradient(168deg, #241d18 0%, #1b1611 100%);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    0 26px 60px -38px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.dark .liquid-card-soft::after {
+  background:
+    radial-gradient(70% 45% at 85% -10%, rgba(201, 169, 126, 0.16), transparent 70%),
+    radial-gradient(60% 40% at 5% 108%, rgba(201, 169, 126, 0.08), transparent 72%);
+}
+
+/* زر سائل: تدرّج + ضوء يتنفّس */
+.btn-liquid {
+  background: linear-gradient(180deg, #7d654d 0%, #6b5642 55%, #5b4a38 100%);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.22) inset,
+    0 12px 26px -14px rgba(42, 33, 27, 0.55);
+  transition:
+    box-shadow var(--dur-base) var(--ease-soft),
+    transform var(--dur-fast) var(--ease-soft),
+    filter var(--dur-base) ease;
+}
+@media (hover: hover) {
+  .btn-liquid:hover {
+    filter: brightness(1.06);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.28) inset,
+      0 18px 34px -16px rgba(42, 33, 27, 0.6),
+      0 0 0 4px rgba(180, 118, 42, 0.12);
+  }
+}
+
+/* ─── احترام تقليل الحركة (يمنع كل الأنيميشن الزخرفي) ── */
+@media (prefers-reduced-motion: reduce) {
+  .liquid-blob,
+  .liquid-blob-slow,
+  .liquid-blob-fast,
+  .liquid-card::before,
+  .liquid-card-soft::before {
+    animation: none !important;
+  }
+  .animate-float,
+  .animate-float-slow,
+  .animate-bob,
+  .animate-drift,
+  .animate-drift-slow,
+  .animate-spin-slow,
+  .animate-shine-slow,
+  .animate-pop,
+  .animate-ring,
+  .animate-grow-x,
+  .aurora-warm,
+  .brand-panel,
+  .text-brand-gradient,
+  .stagger-children > *,
+  .view-enter,
+  .bar-grow,
+  [data-slot="skeleton"],
+  .liquid-blob,
+  .liquid-blob-slow,
+  .liquid-blob-fast,
+  .liquid-card::before,
+  .liquid-card-soft::before {
+    animation: none !important;
+  }
+  [data-slot="button"]:active {
+    transform: none;
+  }
 }

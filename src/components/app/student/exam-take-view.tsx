@@ -254,9 +254,13 @@ export function ExamTakeView({ examId }: { examId: string }) {
   // ═══ شاشة البدء ═══
   if (phase === "starting") {
     return (
-      <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-background p-6">
-        <FileQuestion className="h-14 w-14 animate-pulse text-primary" />
-        <div className="flex items-center gap-2 font-bold text-muted-foreground">
+      <div className="relative flex min-h-dvh flex-col items-center justify-center gap-4 overflow-hidden bg-background p-6">
+        <div aria-hidden className="pointer-events-none absolute inset-0">
+          <span className="liquid-blob absolute -top-24 -end-20 h-[320px] w-[320px] bg-[#B4762A]/[0.08] blur-3xl" />
+          <span className="liquid-blob liquid-blob-slow absolute -bottom-24 -start-24 h-[300px] w-[300px] bg-[#6B5642]/[0.07] blur-3xl" />
+        </div>
+        <FileQuestion className="relative h-14 w-14 animate-pulse text-primary" />
+        <div className="relative flex items-center gap-2 font-bold text-muted-foreground">
           <Loader2 className="h-5 w-5 animate-spin" /> بنجهّز الامتحان…
         </div>
       </div>
@@ -284,9 +288,13 @@ export function ExamTakeView({ examId }: { examId: string }) {
   // ═══ شاشة التسليم ═══
   if (phase === "submitting") {
     return (
-      <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-background p-6">
-        <Loader2 className="h-14 w-14 animate-spin text-primary" />
-        <p className="text-lg font-black">بنصحح إجاباتك… ثواني!</p>
+      <div className="relative flex min-h-dvh flex-col items-center justify-center gap-4 overflow-hidden bg-background p-6">
+        <div aria-hidden className="pointer-events-none absolute inset-0">
+          <span className="liquid-blob absolute -top-24 -end-20 h-[320px] w-[320px] bg-[#B4762A]/[0.08] blur-3xl" />
+          <span className="liquid-blob liquid-blob-slow absolute -bottom-24 -start-24 h-[300px] w-[300px] bg-[#6B5642]/[0.07] blur-3xl" />
+        </div>
+        <Loader2 className="relative h-14 w-14 animate-spin text-primary" />
+        <p className="relative text-lg font-black">بنصحح إجاباتك… ثواني!</p>
       </div>
     );
   }
@@ -360,7 +368,7 @@ export function ExamTakeView({ examId }: { examId: string }) {
               exit={{ opacity: 0, x: 24 }}
               transition={{ duration: 0.25 }}
             >
-              <Card className="border-border/70 shadow-md">
+              <Card className="liquid-card-soft relative border-0 shadow-md">
                 <CardContent className="space-y-5 p-5 sm:p-6">
                   <div className="text-center">
                     <h2 className="text-xl font-black">مراجعة قبل التسليم</h2>
@@ -405,7 +413,7 @@ export function ExamTakeView({ examId }: { examId: string }) {
 
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
-                      <Button className="h-13 w-full gap-2 rounded-2xl py-3.5 text-lg font-black shadow-lg" size="lg">
+                      <Button className="btn-liquid h-13 w-full gap-2 rounded-2xl py-3.5 text-lg font-black text-white shadow-lg" size="lg">
                         <Send className="h-5 w-5" /> سلّم الامتحان نهائيًا
                       </Button>
                     </AlertDialogTrigger>
@@ -438,7 +446,7 @@ export function ExamTakeView({ examId }: { examId: string }) {
                 exit={{ opacity: 0, x: 28 }}
                 transition={{ duration: 0.22, ease: "easeOut" }}
               >
-                <Card className="border-border/70 shadow-md">
+                <Card className="liquid-card-soft relative border-0 shadow-md">
                   <CardContent className="space-y-5 p-5 sm:p-6">
                     {/* رأس السؤال */}
                     <div className="flex flex-wrap items-center gap-2">

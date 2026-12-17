@@ -1,0 +1,235 @@
+"use client";
+
+// ═══════════════════════════════════════════════════════
+// مكتبة المحتوى: محاضرات / سكاشن / حل شيتات / سنين سابقة
+// مكون واحد بيتظبط بالبروبس — تبويبات + بحث + تجميع بالمادة
+// ═══════════════════════════════════════════════════════
+
+import { useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { motion } from "framer-motion";
+import { Search, X, Play, FileText, CalendarDays, SearchX, type LucideIcon } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useRouter } from "@/components/app/router";
+import { EmptyState } from "@/components/app/shared/empty-state";
+import { PageHeading } from "@/components/app/shared/page-heading";
+import { formatArabicDate } from "@/components/app/shared/format";
+import { ContentViewer } from "@/components/app/shared/pdf-viewer";
+import { categoryLabel, type MaterialKind } from "@/lib/materials";
+import type { LectureItem } from "@/lib/types";
+
+export interface LibraryTab {
+  key: string;
+  label: string;
+  kinds: MaterialKind[];
+}
+
+async function fetchMaterials(scope: string): Promise<LectureItem[]> {
+  const res = await fetch(`/api/lectures?scope=${encodeURIComponent(scope)}`);
+  if (!res.ok) throw new Error("فشل تحميل المحتوى");
+  const data = await res.json();
+  return data.lectures;
+}
+
+export function LibraryView({
+  title,
+  subtitle,
+  icon: Icon,
+  scope,
+  tabs,
+  searchPlaceholder,
+  emptyLabel,
+}: {
+  title: string;
+  subtitle: string;
+  icon: LucideIcon;
+  scope: "LECTURE" | "SECTION" | "GENERAL";
+  tabs: LibraryTab[];
+  searchPlaceholder: string;
+  emptyLabel: string;
+}) {
+  const { navigate } = useRouter();
+  const [search, setSearch] = useState("");
+  const [activeTab, setActiveTab] = useState(tabs[0]?.key ?? "");
+  const [viewer, setViewer] = useState<{ title: string; url: string; kind: "pdf" | "video" } | null>(null);
+
+  const { data: materials, isLoading } = useQuery({
+    queryKey: ["materials", scope],
+    queryFn: () => fetchMaterials(scope),
+  });
+
+  const activeKinds = tabs.find((t) => t.key === activeTab)?.kinds ?? [];
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return (materials ?? []).filter((m) => {
+      if (activeKinds.length && !activeKinds.includes(m.kind)) return false;
+      if (!q) return true;
+      return (
+        m.title.toLowerCase().includes(q) ||
+        (m.description ?? "").toLowerCase().includes(q) ||
+        m.subject.toLowerCase().includes(q)
+      );
+    });
+  }, [materials, search, activeKinds]);
+
+  const bySubject = useMemo(() => {
+    const map = new Map<string, LectureItem[]>();
+    filtered.forEach((m) => {
+      const list = map.get(m.subject) ?? [];
+      list.push(m);
+      map.set(m.subject, list);
+    });
+    return [...map.entries()];
+  }, [filtered]);
+
+  return (
+    <div className="space-y-5">
+      <PageHeading icon={Icon} title={title} subtitle={subtitle} />
+
+      {/* التبويبات */}
+      {tabs.length > 1 && (
+        <div className="nice-scroll -mx-1 flex gap-1.5 overflow-x-auto px-1" role="tablist" aria-label={title}>
+          {tabs.map((tab) => {
+            const isActive = tab.key === activeTab;
+            const count = (materials ?? []).filter((m) => tab.kinds.includes(m.kind)).length;
+            return (
+              <button
+                key={tab.key}
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setActiveTab(tab.key)}
+                className={`relative whitespace-nowrap rounded-xl px-4 py-2 text-sm font-bold transition-colors ${
+                  isActive
+                    ? "text-primary-foreground"
+                    : "bg-muted text-muted-foreground hover:bg-muted/70 hover:text-foreground"
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="library-tab-pill"
+                    className="absolute inset-0 rounded-xl bg-primary shadow-sm"
+                    transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                  />
+                )}
+                <span className="relative z-10">
+                  {tab.label}
+                  {count > 0 && <span className="ms-1.5 text-xs opacity-70">({count})</span>}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* البحث */}
+      <div className="relative max-w-xl">
+        <Search className="absolute start-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder={searchPlaceholder}
+          className="h-12 rounded-xl ps-11 text-base"
+          aria-label={searchPlaceholder}
+        />
+        {search && (
+          <button
+            onClick={() => setSearch("")}
+            className="absolute end-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-muted-foreground hover:bg-muted"
+            aria-label="مسح البحث"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        )}
+      </div>
+
+      {isLoading ? (
+        <div className="space-y-3">
+          {[...Array(3)].map((_, i) => (
+            <Skeleton key={i} className="h-32 rounded-2xl" />
+          ))}
+        </div>
+      ) : bySubject.length > 0 ? (
+        bySubject.map(([subject, items]) => (
+          <section key={subject} className="space-y-3" aria-label={`${title} — ${subject}`}>
+            <h2 className="flex items-center gap-2 text-base font-black text-primary">
+              <span className="h-5 w-1.5 rounded-full bg-primary" />
+              {subject}
+              <span className="text-xs font-bold text-muted-foreground">({items.length})</span>
+            </h2>
+            <div className="grid gap-3 lg:grid-cols-2">
+              {items.map((item, i) => (
+                <motion.div
+                  key={item.id}
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  whileHover={{ y: -3 }}
+                  transition={{ duration: 0.3, delay: Math.min(i * 0.06, 0.3) }}
+                >
+                  <Card className="shine h-full border-border/70 shadow-sm">
+                    <CardContent className="flex h-full flex-col gap-3 p-4 sm:p-5">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="space-y-1">
+                          <h3 className="font-black leading-snug">{item.title}</h3>
+                          {item.description && (
+                            <p className="line-clamp-2 text-sm text-muted-foreground">{item.description}</p>
+                          )}
+                        </div>
+                        <span className="shrink-0 rounded-lg bg-primary/10 px-2 py-1 text-[11px] font-bold text-primary">
+                          {categoryLabel(item.scope, item.kind)}
+                        </span>
+                      </div>
+
+                      <p className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">
+                        <CalendarDays className="h-3.5 w-3.5" /> {formatArabicDate(item.createdAt)}
+                      </p>
+
+                      <div className="mt-auto flex flex-wrap gap-2 pt-1">
+                        {item.videoUrl && (
+                          <Button
+                            onClick={() => setViewer({ title: item.title, url: item.videoUrl!, kind: "video" })}
+                            className="gap-1.5 rounded-xl font-bold"
+                          >
+                            <Play className="h-4 w-4" /> شغّل الفيديو
+                          </Button>
+                        )}
+                        {item.pdfUrl && (
+                          <Button
+                            onClick={() => setViewer({ title: item.title, url: item.pdfUrl!, kind: "pdf" })}
+                            variant={item.videoUrl ? "secondary" : "default"}
+                            className="gap-1.5 rounded-xl font-bold"
+                          >
+                            <FileText className="h-4 w-4" /> افتح الملف
+                          </Button>
+                        )}
+                      </div>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              ))}
+            </div>
+          </section>
+        ))
+      ) : (
+        <EmptyState
+          icon={SearchX}
+          title={search ? `مفيش نتايج للبحث «${search}»` : `لسه مفيش ${emptyLabel}`}
+          description={search ? "جرّب كلمة تانية أو امسح البحث." : "أول ما ينزل محتوى جديد هتلاقيه هنا."}
+          actionLabel={search ? "امسح البحث" : "رجّع للرئيسية"}
+          onAction={() => (search ? setSearch("") : navigate("/"))}
+        />
+      )}
+
+      <ContentViewer
+        open={viewer !== null}
+        onOpenChange={(open) => !open && setViewer(null)}
+        title={viewer?.title ?? ""}
+        url={viewer?.url ?? null}
+        kind={viewer?.kind ?? "pdf"}
+      />
+    </div>
+  );
+}

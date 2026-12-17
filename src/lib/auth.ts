@@ -3,7 +3,7 @@
 // Auth: scrypt password hashing + JWT session cookie (jose)
 // ═══════════════════════════════════════════════════════
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { SignJWT, jwtVerify } from "jose";
 import { db } from "@/lib/db";
@@ -25,6 +25,11 @@ export function getAdminEmails(): string[] {
 
 export function isAdminEmail(email: string): boolean {
   return getAdminEmails().includes(email.trim().toLowerCase());
+}
+
+/** هل إعدادات جوجل موجودة؟ (لو مش موجودة البوتون مش هيظهر) */
+export function isGoogleConfigured(): boolean {
+  return Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 }
 
 // ─── الجلسة (JWT في كوكي httpOnly) ───────────────────────
@@ -50,11 +55,15 @@ export async function createSession(payload: SessionPayload): Promise<void> {
     .setExpirationTime(`${SESSION_DAYS}d`)
     .sign(getSecret());
 
+  // كوكي secure تلقائيًا مع https فقط — عشان تشتغل في التطوير المحلي كمان
+  const hdrs = await headers();
+  const isHttps = (hdrs.get("x-forwarded-proto") ?? "http").split(",")[0].trim() === "https";
+
   const store = await cookies();
   store.set(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: false, // البيئة الحالية http — فعّلها في الإنتاج (https)
+    secure: isHttps,
     maxAge: SESSION_DAYS * 24 * 60 * 60,
     path: "/",
   });

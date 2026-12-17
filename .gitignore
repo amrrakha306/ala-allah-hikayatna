@@ -55,6 +55,10 @@ server.log
 /skills/
 # قاعدة البيانات المحلية والملفات المرفوعة (تُنشأ بالـ seed)
 /db/*.db
+/prisma/db/
+/shots/
+/upload/
+AGENTS.md
 /public/uploads/*
 !/public/uploads/.gitkeep
 
@@ -67,3 +71,15 @@ server.log
 /tests/
 /download/
 .bun/
+/freebuff-sites-build/
+/.open-next/
+/.wrangler/
+
+# ─── ملفات التشغيل / أدوات محلية ───
+/.agents/
+/server.pid
+/status.txt
+/home.html
+/.pages-api-backup/
+freebuff.open-next.config.ts
+freebuff.wrangler.jsonc

@@ -81,7 +81,13 @@ export function ExamDetailsView({ examId }: { examId: string }) {
     : null;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
+    <div className="relative mx-auto max-w-3xl space-y-5">
+      {/* هالات سائلة ناعمة خلف المحتوى */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+        <span className="liquid-blob absolute -top-24 -end-20 h-[320px] w-[320px] bg-[#B4762A]/[0.08] blur-3xl" />
+        <span className="liquid-blob liquid-blob-slow absolute -bottom-24 -start-24 h-[300px] w-[300px] bg-[#6B5642]/[0.07] blur-3xl" />
+      </div>
+
       {/* رأس الامتحان */}
       <div className="flex items-center gap-2">
         <Button variant="ghost" size="icon" onClick={back} aria-label="رجوع">
@@ -90,7 +96,7 @@ export function ExamDetailsView({ examId }: { examId: string }) {
         <p className="text-sm font-bold text-muted-foreground">{exam.subject}</p>
       </div>
 
-      <Card className="border-border/70 shadow-md">
+      <Card className="liquid-card-soft relative border-0 shadow-md">
         <CardContent className="space-y-5 p-5 sm:p-7">
           <div className="space-y-2 text-center">
             <h1 className="text-2xl font-black leading-snug">{exam.title}</h1>
@@ -127,7 +133,7 @@ export function ExamDetailsView({ examId }: { examId: string }) {
             <div className="space-y-2">
               <Button
                 onClick={() => navigate(`/exam/${exam.id}/take`)}
-                className="h-14 w-full gap-2 rounded-2xl text-lg font-black shadow-lg"
+                className="btn-liquid h-14 w-full gap-2 rounded-2xl text-lg font-black text-white shadow-lg"
                 size="lg"
               >
                 <Hourglass className="h-6 w-6" /> استكمل المحاولة الجارية
@@ -154,7 +160,7 @@ export function ExamDetailsView({ examId }: { examId: string }) {
           ) : (
             <Button
               onClick={() => navigate(`/exam/${exam.id}/take`)}
-              className="h-14 w-full gap-2 rounded-2xl text-lg font-black shadow-lg"
+              className="btn-liquid h-14 w-full gap-2 rounded-2xl text-lg font-black text-white shadow-lg"
               size="lg"
             >
               <PlayCircle className="h-6 w-6" /> ابدأ الامتحان
@@ -169,7 +175,7 @@ export function ExamDetailsView({ examId }: { examId: string }) {
 
       {/* محاولاتي */}
       {attempts.length > 0 && (
-        <Card className="border-border/70">
+        <Card className="liquid-card-soft relative border-0">
           <CardContent className="p-4 sm:p-5">
             <h2 className="mb-3 font-black">محاولاتي في الامتحان ده</h2>
             <div className="space-y-2.5">

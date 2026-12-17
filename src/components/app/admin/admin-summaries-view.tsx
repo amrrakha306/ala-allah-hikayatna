@@ -160,6 +160,8 @@ export function AdminSummariesView() {
                         description: summary.description ?? "",
                         videoUrl: "",
                         pdfUrl: summary.pdfUrl ?? "",
+                        scope: "GENERAL",
+                        kind: "FILE",
                       })
                     }
                   >

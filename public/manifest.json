@@ -1,10 +1,10 @@
 {
-  "name": "على الله حكايتنا — منصة الامتحانات والمحاضرات",
-  "short_name": "حكايتنا",
-  "description": "منصة طلابية فيها امتحانات ومحاضرات وملخصات — مذاكرة جماعية على أصولها",
-  "id": "/",
-  "start_url": "/",
-  "scope": "/",
+  "name": "على الله حكايتنا 😴📚 — منصة الامتحانات والمحاضرات",
+  "short_name": "حكايتنا 😴📚",
+  "description": "منصة طلابية لطلبة نظم التغذية — جامعة المنصورة: امتحانات ومحاضرات وملخصات",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "dir": "rtl",
@@ -13,25 +13,25 @@
   "theme_color": "#8b7355",
   "icons": [
     {
-      "src": "/icons/icon-192.png",
+      "src": "icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icons/icon-512.png",
+      "src": "icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icons/icon-maskable-192.png",
+      "src": "icons/icon-maskable-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "/icons/icon-maskable-512.png",
+      "src": "icons/icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
@@ -40,18 +40,33 @@
   "shortcuts": [
     {
       "name": "الامتحانات",
-      "url": "/#/exams",
-      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+      "url": "./#/exams",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     },
     {
       "name": "المحاضرات",
-      "url": "/#/lectures",
-      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+      "url": "./#/lectures",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     },
     {
       "name": "الملخصات",
-      "url": "/#/summaries",
-      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+      "url": "./#/summaries",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }

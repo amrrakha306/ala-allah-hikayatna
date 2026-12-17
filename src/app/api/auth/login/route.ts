@@ -14,8 +14,12 @@ export async function POST(req: NextRequest) {
     }
 
     const user = await db.user.findUnique({ where: { email } });
-    if (!user || !verifyPassword(password, user.password)) {
-      return NextResponse.json({ error: "الإيميل أو كلمة السر غلط" }, { status: 401 });
+    // حسابات جوجل ملهاش كلمة سر — لازم يدخل بجوجل
+    if (!user || !user.password || !verifyPassword(password, user.password)) {
+      return NextResponse.json(
+        { error: user && !user.password ? "الحساب ده بيدخل بجوجل" : "الإيميل أو كلمة السر غلط" },
+        { status: 401 }
+      );
     }
 
     await createSession({ userId: user.id, email: user.email, role: user.role as "STUDENT" | "ADMIN" });
