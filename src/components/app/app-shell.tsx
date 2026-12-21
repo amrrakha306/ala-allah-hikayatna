@@ -5,7 +5,6 @@
 // ═══════════════════════════════════════════════════════
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { CatFace } from "@/components/app/cat-face";
 import { useTheme } from "next-themes";
 import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
 import { EASE_SOFT, PageFade } from "@/components/app/motion";
@@ -45,16 +44,26 @@ export const APP_NAME = "على الله حكايتنا 😴📚";
 // ?v=2 — يغيّر رابط الصورة عند تغييرها عشان الكاش (المتصفح + next/image) يتحدّث
 export const MASCOT_SRC = "/mascot.jpg?v=3";
 
-// ─── الشعار: القطة + الاسم ───────────────────────────────
+// ─── الشعار: العلامة (رأس القطة ثلاثي الأبعاد) ────────────
+
+const LOGO_SRC = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/brand/mark.png?v=1`;
 
 export function Logo({ size = 40 }: { size?: number }) {
   return (
     <span
-      className="relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#FBF6EC] ring-1 ring-primary/25 transition-transform duration-300 hover:scale-105 hover:-rotate-2"
+      className="relative inline-flex shrink-0 items-center justify-center transition-transform duration-300 hover:scale-105 hover:-rotate-2"
       style={{ width: size, height: size }}
       aria-hidden
     >
-      <CatFace state="idle" className="h-[86%] w-[92%]" />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={LOGO_SRC}
+        alt=""
+        width={size}
+        height={size}
+        draggable={false}
+        className="h-full w-full select-none object-contain"
+      />
     </span>
   );
 }

@@ -3,7 +3,7 @@
 // استراتيجية: الشبكة أولًا، والكاش احتياطي عند انقطاع النت
 // ═══════════════════════════════════════════════════════
 
-const VERSION = "hikayatna-v3";
+const VERSION = "hikayatna-v4";
 const STATIC_CACHE = `${VERSION}-static`;
 const SHELL_CACHE = `${VERSION}-shell`;
 
@@ -11,6 +11,7 @@ const SHELL_CACHE = `${VERSION}-shell`;
 const PRECACHE = [
   "/",
   "/manifest.json",
+  "/brand/mark.png",
   "/mascot.jpg",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
@@ -62,6 +63,7 @@ self.addEventListener("fetch", (event) => {
             url.pathname.startsWith("/icons/") ||
             url.pathname.startsWith("/uploads/") ||
             url.pathname === "/mascot.jpg" ||
+            url.pathname === "/brand/mark.png" ||
             url.pathname === "/manifest.json";
           if (isCacheable) {
             const clone = response.clone();
