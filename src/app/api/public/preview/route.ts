@@ -8,7 +8,6 @@ export async function GET() {
       db.exam.findMany({
         where: { published: true },
         orderBy: { createdAt: "desc" },
-        take: 3,
         select: {
           id: true,
           title: true,
@@ -20,7 +19,6 @@ export async function GET() {
       }),
       db.lecture.findMany({
         orderBy: { createdAt: "desc" },
-        take: 3,
         select: { id: true, title: true, subject: true, description: true },
       }),
     ]);

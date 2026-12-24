@@ -24,7 +24,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useRouter } from "@/components/app/router";
 import { APP_NAME } from "@/components/app/app-shell";
-import { Float, StaggerGroup, StaggerItem, EASE_SOFT } from "@/components/app/motion";
+import { Float, EASE_SOFT } from "@/components/app/motion";
 
 const FEATURES = [
   {
@@ -66,7 +66,7 @@ const FEATURES = [
 ];
 
 const STEPS = [
-  { icon: UserPlus, title: "اعمل حسابك", desc: "بالإيميل أو بحساب جوجل — دقيقة واحدة." },
+  { icon: UserPlus, title: "اعمل حسابك", desc: "بالإيميل — دقيقة واحدة." },
   { icon: MousePointerClick, title: "اختار اللي محتاجه", desc: "امتحان، محاضرة، أو ملخص للمادة." },
   { icon: Sparkles, title: "ذاكر وشوف نتيجتك", desc: "امتحن نفسك، سلّم، وراجع إجاباتك." },
 ];
@@ -132,9 +132,17 @@ export function LandingView() {
   const { navigate } = useRouter();
   const reduce = useReducedMotion() === true;
   const [stats, setStats] = useState<PublicStats | null>(null);
+  // أول رسم (SSR) بيظهر المحتوى على طول بدون إخفاء حركي
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+  const hidden = reduce || !mounted;
 
   useEffect(() => {
     let cancelled = false;
+    // النسخة الثابتة بدون API — بنعرض الجملة البديلة
+    if (process.env.NEXT_PUBLIC_DEMO === "1") return;
     fetch("/api/public/stats", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
@@ -167,13 +175,13 @@ export function LandingView() {
             <span className="animate-drift-slow absolute bottom-0 end-0 h-64 w-64 rounded-full bg-[#B4762A]/22 blur-3xl" />
           </div>
           <motion.div
-            initial={reduce ? false : { opacity: 0, y: 16 }}
+            initial={hidden ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, ease: "easeOut" }}
             className="space-y-6"
           >
             <motion.span
-              initial={reduce ? false : { opacity: 0, y: -8 }}
+              initial={hidden ? false : { opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, ease: EASE_SOFT }}
               className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-bold text-on-panel/80 backdrop-blur"
@@ -183,7 +191,7 @@ export function LandingView() {
             </motion.span>
 
             <motion.h1
-              initial={reduce ? false : { opacity: 0, y: 14 }}
+              initial={hidden ? false : { opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.08, ease: EASE_SOFT }}
               className="font-display-ar text-[32px] font-bold leading-[1.18] text-on-panel-strong sm:text-[40px] lg:text-[58px]"
@@ -193,7 +201,7 @@ export function LandingView() {
                 على أصولها
                 <motion.span
                   aria-hidden
-                  initial={reduce ? false : { scaleX: 0 }}
+                  initial={hidden ? false : { scaleX: 0 }}
                   animate={{ scaleX: 1 }}
                   transition={{ duration: 0.7, delay: 0.45, ease: EASE_SOFT }}
                   className="absolute inset-x-0 -bottom-1 block h-[6px] origin-right rounded-full bg-gradient-to-l from-[#EBC68C]/70 via-[#EBC68C]/30 to-transparent"
@@ -228,7 +236,7 @@ export function LandingView() {
 
           {/* موك أب موبايل */}
           <motion.div
-            initial={reduce ? false : { opacity: 0, y: 16 }}
+            initial={hidden ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, delay: 0.1, ease: "easeOut" }}
             className="relative mx-auto w-full max-w-[300px]"
@@ -244,7 +252,7 @@ export function LandingView() {
                 className="relative h-[460px] overflow-hidden rounded-[2.5rem] border-[10px] border-[#100C09] bg-[#100C09] shadow-[0_30px_80px_-30px_rgba(0,0,0,0.85)] ring-1 ring-white/10 sm:h-[560px]"
               >
                 <Image
-                  src="/app-preview.png"
+                  src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/app-preview.png`}
                   alt="شاشة الامتحانات داخل التطبيق"
                   width={390}
                   height={844}
@@ -321,7 +329,7 @@ export function LandingView() {
               return (
                 <motion.article
                   key={feature.title}
-                  initial={reduce ? false : { opacity: 0, y: 14 }}
+                  initial={hidden ? false : { opacity: 0, y: 14 }}
                   whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.2 }}
                   transition={{ duration: 0.2, delay: i * 0.08, ease: "easeOut" }}
@@ -364,12 +372,15 @@ export function LandingView() {
             <p className="text-sm text-ink-muted md:text-base">تلات خطوات وتبدأ</p>
           </div>
 
-          <StaggerGroup className="grid gap-4 md:grid-cols-3" stagger={0.1}>
+          <div className="grid gap-4 md:grid-cols-3">
             {STEPS.map((step, i) => {
               const Icon = step.icon;
               return (
-                <StaggerItem key={step.title}>
+                <div key={step.title} className="h-full">
                   <motion.div
+                    initial={hidden ? false : { opacity: 0, y: 18 }}
+                    whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
                     whileHover={reduce ? undefined : { y: -5 }}
                     transition={{ type: "spring", stiffness: 300, damping: 22 }}
                     className="surface surface-hover h-full rounded-2xl p-6 text-center hover:border-primary/30"
@@ -384,10 +395,10 @@ export function LandingView() {
                     <h3 className="mt-1 text-[20px] font-semibold text-ink-strong">{step.title}</h3>
                     <p className="mt-2 text-sm leading-relaxed text-ink-muted">{step.desc}</p>
                   </motion.div>
-                </StaggerItem>
+                </div>
               );
             })}
-          </StaggerGroup>
+          </div>
         </section>
 
         {/* ═══ آراء الطلبة ═══ */}
@@ -406,7 +417,7 @@ export function LandingView() {
             {QUOTES.map((quote) => (
               <motion.figure
                 key={quote.name}
-                initial={reduce ? false : { opacity: 0, y: 14 }}
+                initial={hidden ? false : { opacity: 0, y: 14 }}
                 whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{ duration: 0.2, delay: QUOTES.indexOf(quote) * 0.08, ease: "easeOut" }}

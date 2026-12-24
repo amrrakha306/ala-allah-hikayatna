@@ -47,6 +47,7 @@ export interface ExamListItem {
   myAttemptsUsed: number;
   hasActiveAttempt: boolean;
   bestScore?: number | null;
+  createdAt?: string | null;
 }
 
 export interface AttemptSummary {

@@ -42,7 +42,7 @@ import { useToast } from "@/hooks/use-toast";
 export const APP_NAME = "على الله حكايتنا 😴📚";
 
 // ?v=2 — يغيّر رابط الصورة عند تغييرها عشان الكاش (المتصفح + next/image) يتحدّث
-export const MASCOT_SRC = "/mascot.jpg?v=3";
+export const MASCOT_SRC = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/mascot.jpg?v=3`;
 
 // ─── الشعار: العلامة (رأس القطة ثلاثي الأبعاد) ────────────
 
@@ -188,6 +188,7 @@ function Header() {
           {user?.role === "ADMIN" && (
             <button
               onClick={() => navigate("/admin")}
+              aria-current={activeKey === "admin" ? "page" : undefined}
               className={`relative flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-bold transition-colors ${
                 activeKey === "admin"
                   ? "text-primary-foreground"
@@ -297,9 +298,10 @@ function Header() {
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ duration: 0.28, delay: 0.04 + i * 0.05, ease: EASE_SOFT }}
                   onClick={() => navigate(item.href)}
+                  aria-current={activeKey === item.key ? "page" : undefined}
                   className={`flex min-h-[48px] w-full items-center gap-3 rounded-xl px-3 text-start text-sm font-bold transition-colors ${
                     activeKey === item.key
-                      ? "bg-primary/10 text-primary"
+                      ? "bg-primary text-primary-foreground shadow-sm"
                       : "text-muted-foreground hover:bg-muted/70"
                   }`}
                 >
@@ -466,13 +468,13 @@ function MobileTabBar() {
                 whileTap={{ scale: 0.94 }}
                 aria-current={active ? "page" : undefined}
                 className={`relative flex flex-1 flex-col items-center gap-1 rounded-[20px] px-1 py-2 text-[10px] font-bold transition-colors ${
-                  active ? "text-primary" : "text-muted-foreground"
+                  active ? "text-primary-foreground" : "text-muted-foreground"
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="mobile-tab-pill"
-                    className="absolute inset-0 rounded-[20px] bg-primary/12"
+                    className="absolute inset-0 rounded-[20px] bg-primary shadow-sm"
                     transition={{ type: "spring", stiffness: 420, damping: 34 }}
                   />
                 )}
@@ -489,13 +491,13 @@ function MobileTabBar() {
             aria-expanded={moreOpen}
             aria-label="المزيد"
             className={`relative flex flex-1 flex-col items-center gap-1 rounded-[20px] px-1 py-2 text-[10px] font-bold transition-colors ${
-              moreOpen || moreActive ? "text-primary" : "text-muted-foreground"
+              moreOpen || moreActive ? "text-primary-foreground" : "text-muted-foreground"
             }`}
           >
             {(moreOpen || moreActive) && (
               <motion.span
                 layoutId="mobile-tab-pill"
-                className="absolute inset-0 rounded-[20px] bg-primary/12"
+                className="absolute inset-0 rounded-[20px] bg-primary shadow-sm"
                 transition={{ type: "spring", stiffness: 420, damping: 34 }}
               />
             )}

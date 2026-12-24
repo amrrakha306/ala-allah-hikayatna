@@ -16,6 +16,9 @@ import { ThemeProvider } from "next-themes";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { PublicUser } from "@/lib/types";
 
+// النسخة الثابتة (GitHub Pages) مفيش فيها API — مفيش جلسة تسجيل
+const DEMO = process.env.NEXT_PUBLIC_DEMO === "1";
+
 // ─── عميل TanStack Query ─────────────────────────────────
 
 function makeQueryClient() {
@@ -63,9 +66,14 @@ export function useAuth() {
 
 function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<PublicUser | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!DEMO);
 
   const refresh = useCallback(async () => {
+    if (DEMO) {
+      setUser(null);
+      setLoading(false);
+      return;
+    }
     try {
       const res = await fetch("/api/auth/me", { cache: "no-store" });
       const data = await res.json();

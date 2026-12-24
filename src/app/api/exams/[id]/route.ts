@@ -1,12 +1,11 @@
 // GET /api/exams/[id] — تفاصيل امتحان منشور للطالب + محاولاته فيه
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { requireUser } from "@/lib/auth";
+import { getCurrentUser } from "@/lib/auth";
 import { finalizeIfExpired } from "@/lib/attempt-service";
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const { user, error } = await requireUser();
-  if (error) return error;
+  const user = await getCurrentUser();
 
   const { id } = await params;
   const exam = await db.exam.findUnique({
@@ -17,18 +16,23 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     return NextResponse.json({ error: "الامتحان مش موجود أو مش منشور" }, { status: 404 });
   }
 
-  const attempts = await db.attempt.findMany({
-    where: { userId: user.id, examId: id },
-    orderBy: { startedAt: "desc" },
-  });
+  // الزائر يشوف تفاصيل الامتحان بدون محاولات
+  const attempts = user
+    ? await db.attempt.findMany({
+        where: { userId: user.id, examId: id },
+        orderBy: { startedAt: "desc" },
+      })
+    : [];
 
   for (const att of attempts) {
     if (att.status === "IN_PROGRESS") await finalizeIfExpired(att);
   }
-  const freshAttempts = await db.attempt.findMany({
-    where: { userId: user.id, examId: id },
-    orderBy: { startedAt: "desc" },
-  });
+  const freshAttempts = user
+    ? await db.attempt.findMany({
+        where: { userId: user.id, examId: id },
+        orderBy: { startedAt: "desc" },
+      })
+    : [];
 
   return NextResponse.json({
     exam: {

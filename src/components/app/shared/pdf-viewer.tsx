@@ -5,7 +5,7 @@
 // داخل التطبيق + زر تحميل
 // ═══════════════════════════════════════════════════════
 
-import { Download, X, FileText } from "lucide-react";
+import { Download, Lock, FileText } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -48,12 +48,17 @@ export function ContentViewer({
   title,
   url,
   kind,
+  downloadBlocked = false,
+  onDownloadBlocked,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
   url: string | null;
   kind: "pdf" | "video";
+  /** التحميل يحتاج تسجيل دخول */
+  downloadBlocked?: boolean;
+  onDownloadBlocked?: () => void;
 }) {
   const embedUrl = url ? (kind === "pdf" ? getPdfEmbedUrl(url) : getVideoEmbedUrl(url)) : null;
 
@@ -70,13 +75,22 @@ export function ContentViewer({
               {kind === "pdf" ? "عرض ملف PDF" : "تشغيل الفيديو"}
             </DialogDescription>
           </div>
-          {url && (
+          {url && downloadBlocked ? (
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={onDownloadBlocked}
+              className="gap-1.5 rounded-xl font-bold"
+            >
+              <Lock className="h-4 w-4" /> تحميل
+            </Button>
+          ) : url ? (
             <Button asChild variant="secondary" className="gap-1.5 rounded-xl font-bold">
               <a href={url} download target="_blank" rel="noopener noreferrer">
                 <Download className="h-4 w-4" /> تحميل
               </a>
             </Button>
-          )}
+          ) : null}
         </DialogHeader>
 
         <div className="min-h-0 flex-1 overflow-hidden rounded-xl border border-border/70 bg-muted">

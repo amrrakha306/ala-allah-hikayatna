@@ -7,6 +7,12 @@ import { Providers } from "@/components/app/providers";
 // مسار فرعي وقت النشر على GitHub Pages (فاضي في التشغيل العادي)
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
+// رابط الموقع الحقيقي بعد النشر على GitHub Pages
+const SITE_ORIGIN = "https://amrrakha306.github.io";
+const PAGES_PATH = "/ala-allah-hikayatna";
+const BASE_FULL = BASE || PAGES_PATH;
+const OG_IMAGE_URL = `${SITE_ORIGIN}${BASE_FULL}/og-image.jpg`;
+
 // خط Cairo العربي الواضح
 const cairo = Cairo({
   subsets: ["arabic", "latin"],
@@ -30,19 +36,21 @@ export const metadata: Metadata = {
   description:
     "منصة طلابية لطلبة نظم التغذية — جامعة المنصورة: امتحانات تفاعلية ومحاضرات وملخصات 🐱📚",
   applicationName: "على الله حكايتنا 😴📚",
+  metadataBase: new URL(`${SITE_ORIGIN}${BASE_FULL}/`),
   openGraph: {
     type: "website",
     locale: "ar_EG",
     siteName: "على الله حكايتنا 😴📚",
     title: "على الله حكايتنا 😴📚 — امتحانات ومحاضرات لطلبة نظم التغذية",
     description: "امتحانات بالوقت، محاضرات منظمة، وملخصات PDF — كل حاجة للمادة في مكان واحد.",
-    images: [{ url: `${BASE}/og-image.jpg`, width: 1200, height: 630, alt: "على الله حكايتنا 😴📚" }],
+    url: `${SITE_ORIGIN}${BASE_FULL}/`,
+    images: [{ url: OG_IMAGE_URL, width: 1200, height: 630, alt: "على الله حكايتنا 😴📚" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "على الله حكايتنا 😴📚",
     description: "امتحانات ومحاضرات وملخصات لطلبة نظم التغذية — جامعة المنصورة.",
-    images: [`${BASE}/og-image.jpg`],
+    images: [OG_IMAGE_URL],
   },
   manifest: `${BASE}/manifest.json`,
   icons: {

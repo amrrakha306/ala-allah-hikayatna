@@ -9,42 +9,25 @@ import { ArrowRight, Clock, ListChecks, Repeat, Trophy, PlayCircle, FileQuestion
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
 import { useRouter } from "@/components/app/router";
+import { useAuth } from "@/components/app/providers";
 import { AttemptStatusBadge, formatArabicDate, percentageColor } from "@/components/app/shared/format";
-
-interface ExamDetails {
-  exam: {
-    id: string;
-    title: string;
-    subject: string;
-    description?: string | null;
-    durationMin: number;
-    maxAttempts: number;
-    questionCount: number;
-    totalPoints: number;
-  };
-  attempts: {
-    id: string;
-    status: "IN_PROGRESS" | "SUBMITTED" | "EXPIRED";
-    score: number | null;
-    totalPoints: number | null;
-    percentage: number | null;
-    startedAt: string;
-    submittedAt?: string | null;
-  }[];
-}
-
-async function fetchExamDetails(examId: string): Promise<ExamDetails> {
-  const res = await fetch(`/api/exams/${examId}`);
-  if (!res.ok) throw new Error("فشل تحميل الامتحان");
-  return res.json();
-}
+import { fetchExamDetailsData } from "@/lib/demo-data";
 
 export function ExamDetailsView({ examId }: { examId: string }) {
   const { navigate, back } = useRouter();
+  const { user } = useAuth();
   const { data, isLoading, error } = useQuery({
-    queryKey: ["exam-details", examId],
-    queryFn: () => fetchExamDetails(examId),
+    queryKey: ["exam-details", examId, user?.id ?? "guest"],
+    queryFn: () => fetchExamDetailsData(examId),
   });
 
   if (isLoading) {
@@ -72,6 +55,14 @@ export function ExamDetailsView({ examId }: { examId: string }) {
   }
 
   const { exam, attempts } = data;
+  // الزائر لازم يسجل دخول قبل بدء الامتحان
+  const startExam = () => {
+    if (!user) {
+      navigate(`/login?next=${encodeURIComponent(`/exam/${exam.id}/take`)}`);
+      return;
+    }
+    navigate(`/exam/${exam.id}/take`);
+  };
   const attemptsUsed = attempts.length;
   const hasActive = attempts.some((a) => a.status === "IN_PROGRESS");
   const exhausted = attemptsUsed >= exam.maxAttempts && !hasActive;
@@ -87,6 +78,23 @@ export function ExamDetailsView({ examId }: { examId: string }) {
         <span className="liquid-blob absolute -top-24 -end-20 h-[320px] w-[320px] bg-[#B4762A]/[0.08] blur-3xl" />
         <span className="liquid-blob liquid-blob-slow absolute -bottom-24 -start-24 h-[300px] w-[300px] bg-[#6B5642]/[0.07] blur-3xl" />
       </div>
+
+      {/* breadcrumb */}
+      <Breadcrumb>
+        <BreadcrumbList className="text-[13px] font-bold">
+          <BreadcrumbItem>
+            <BreadcrumbLink href="#/" className="text-muted-foreground">الرئيسية</BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem>
+            <BreadcrumbLink href="#/exams" className="text-muted-foreground">الامتحانات</BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem>
+            <BreadcrumbPage className="line-clamp-1 font-black">{exam.title}</BreadcrumbPage>
+          </BreadcrumbItem>
+        </BreadcrumbList>
+      </Breadcrumb>
 
       {/* رأس الامتحان */}
       <div className="flex items-center gap-2">
@@ -132,7 +140,7 @@ export function ExamDetailsView({ examId }: { examId: string }) {
           {hasActive ? (
             <div className="space-y-2">
               <Button
-                onClick={() => navigate(`/exam/${exam.id}/take`)}
+                onClick={startExam}
                 className="btn-liquid h-14 w-full gap-2 rounded-2xl text-lg font-black text-white shadow-lg"
                 size="lg"
               >
@@ -158,13 +166,20 @@ export function ExamDetailsView({ examId }: { examId: string }) {
               )}
             </div>
           ) : (
-            <Button
-              onClick={() => navigate(`/exam/${exam.id}/take`)}
-              className="btn-liquid h-14 w-full gap-2 rounded-2xl text-lg font-black text-white shadow-lg"
-              size="lg"
-            >
-              <PlayCircle className="h-6 w-6" /> ابدأ الامتحان
-            </Button>
+            <div className="space-y-2">
+              <Button
+                onClick={startExam}
+                className="btn-liquid h-14 w-full gap-2 rounded-2xl text-lg font-black text-white shadow-lg"
+                size="lg"
+              >
+                <PlayCircle className="h-6 w-6" /> ابدأ الامتحان
+              </Button>
+              {!user && (
+                <p className="text-center text-xs font-bold text-muted-foreground">
+                  سجّل دخولك عشان تبدأ الامتحان وتحفظ نتيجتك
+                </p>
+              )}
+            </div>
           )}
 
           <p className="text-center text-xs text-muted-foreground">

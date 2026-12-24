@@ -65,18 +65,23 @@ export function AuthView() {
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/auth/providers", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : { google: false }))
-      .then((d) => {
-        if (!cancelled) setGoogleEnabled(Boolean(d.google));
-      })
-      .catch(() => undefined);
-    fetch("/api/public/stats", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (!cancelled && d) setStats(d);
-      })
-      .catch(() => undefined);
+    // النسخة الثابتة بدون API: مفيش مزود جوجل ولا أرقام من السيرفر
+    if (process.env.NEXT_PUBLIC_DEMO !== "1") {
+      fetch("/api/auth/providers", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : { google: false }))
+        .then((d) => {
+          if (!cancelled) setGoogleEnabled(Boolean(d.google));
+        })
+        .catch(() => undefined);
+    }
+    if (process.env.NEXT_PUBLIC_DEMO !== "1") {
+      fetch("/api/public/stats", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (!cancelled && d) setStats(d);
+        })
+        .catch(() => undefined);
+    }
     return () => {
       cancelled = true;
     };

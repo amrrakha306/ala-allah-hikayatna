@@ -1,34 +1,39 @@
-// GET /api/exams — الامتحانات المنشورة للطالب + حالته في كل واحد
+// GET /api/exams — الامتحانات المنشورة للكتالوج العام + حالة المستخدم لو مسجل
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { requireUser } from "@/lib/auth";
+import { getCurrentUser } from "@/lib/auth";
 import { finalizeIfExpired } from "@/lib/attempt-service";
 import type { ExamListItem } from "@/lib/types";
 
 export async function GET() {
-  const { user, error } = await requireUser();
-  if (error) return error;
+  const user = await getCurrentUser();
 
   const exams = await db.exam.findMany({
     where: { published: true },
     include: {
       questions: { select: { points: true } },
-      attempts: { where: { userId: user.id }, orderBy: { startedAt: "desc" } },
+      attempts: user
+        ? { where: { userId: user.id }, orderBy: { startedAt: "desc" } }
+        : false,
     },
     orderBy: { createdAt: "desc" },
   });
 
   const items: ExamListItem[] = [];
   for (const exam of exams) {
-    // تسليم تلقائي لأي محاولة جارية خلص وقتها
-    for (const att of exam.attempts) {
-      if (att.status === "IN_PROGRESS") await finalizeIfExpired(att);
+    let attempts: { status: string; score: number | null; totalPoints: number | null }[] = [];
+
+    if (user) {
+      // تسليم تلقائي لأي محاولة جارية خلص وقتها
+      for (const att of exam.attempts) {
+        if (att.status === "IN_PROGRESS") await finalizeIfExpired(att);
+      }
+      // إعادة القراءة بعد احتمال التسليم التلقائي
+      attempts = await db.attempt.findMany({
+        where: { userId: user.id, examId: exam.id },
+        select: { status: true, score: true, totalPoints: true },
+      });
     }
-    // إعادة القراءة بعد احتمال التسليم التلقائي
-    const attempts = await db.attempt.findMany({
-      where: { userId: user.id, examId: exam.id },
-      select: { status: true, score: true, totalPoints: true },
-    });
 
     const finished = attempts.filter((a) => a.status !== "IN_PROGRESS");
     const bestScore = finished.length
@@ -49,6 +54,7 @@ export async function GET() {
       myAttemptsUsed: attempts.length,
       hasActiveAttempt: attempts.some((a) => a.status === "IN_PROGRESS"),
       bestScore,
+      createdAt: exam.createdAt.toISOString(),
     });
   }
 

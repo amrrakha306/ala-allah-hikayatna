@@ -1,47 +1,50 @@
 "use client";
 
 // ═══════════════════════════════════════════════════════
-// صفحة الملخصات: مقسمة بالمادة + بحث + عرض PDF داخل التطبيق
+// صفحة الملخصات: مقسمة بالمادة + بحث + فلتر + ترتيب + عرض PDF
+// الكتالوج مفتوح للزائر — التحميل بس يحتاج تسجيل دخول
 // ═══════════════════════════════════════════════════════
 
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { FileText, Search, X, BookOpenText, CalendarDays, SearchX } from "lucide-react";
+import { FileText, BookOpenText, CalendarDays, SearchX } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatArabicDate } from "@/components/app/shared/format";
 import { EmptyState } from "@/components/app/shared/empty-state";
 import { PageHeading } from "@/components/app/shared/page-heading";
 import { useRouter } from "@/components/app/router";
+import { useAuth } from "@/components/app/providers";
 import { ContentViewer } from "@/components/app/shared/pdf-viewer";
 import type { SummaryItem } from "@/lib/types";
-
-async function fetchSummaries(): Promise<SummaryItem[]> {
-  const res = await fetch("/api/summaries");
-  if (!res.ok) throw new Error("فشل تحميل الملخصات");
-  const data = await res.json();
-  return data.summaries;
-}
+import {
+  CatalogToolbar,
+  filterBySearch,
+  filterBySubject,
+  sortCatalog,
+  uniqueSubjects,
+  type CatalogSort,
+} from "@/components/app/catalog-controls";
+import { fetchSummariesList } from "@/lib/demo-data";
 
 export function SummariesView() {
-  const { navigate } = useRouter();
+  const { route, navigate } = useRouter();
+  const { user } = useAuth();
   const [search, setSearch] = useState("");
+  const [subject, setSubject] = useState("");
+  const [sort, setSort] = useState<CatalogSort>("newest");
   const [viewer, setViewer] = useState<{ title: string; url: string } | null>(null);
-  const { data: summaries, isLoading } = useQuery({ queryKey: ["summaries"], queryFn: fetchSummaries });
+  const { data: summaries, isLoading } = useQuery({ queryKey: ["summaries"], queryFn: fetchSummariesList });
+
+  const subjects = useMemo(() => uniqueSubjects(summaries ?? []), [summaries]);
 
   const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return summaries ?? [];
-    return (summaries ?? []).filter(
-      (s) =>
-        s.title.toLowerCase().includes(q) ||
-        (s.description ?? "").toLowerCase().includes(q) ||
-        s.subject.toLowerCase().includes(q)
-    );
-  }, [summaries, search]);
+    let list = filterBySearch(summaries ?? [], search);
+    list = filterBySubject(list, subject);
+    return sortCatalog(list, sort);
+  }, [summaries, search, subject, sort]);
 
   const bySubject = useMemo(() => {
     const map = new Map<string, SummaryItem[]>();
@@ -61,26 +64,18 @@ export function SummariesView() {
         subtitle="ملخصات PDF — اقرا من التطبيق أو حمّل على طول"
       />
 
-      {/* البحث */}
-      <div className="relative max-w-xl">
-        <Search className="absolute start-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="دوّر على ملخص…"
-          className="h-12 rounded-xl ps-11 text-base"
-          aria-label="البحث في الملخصات"
-        />
-        {search && (
-          <button
-            onClick={() => setSearch("")}
-            className="absolute end-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-muted-foreground hover:bg-muted"
-            aria-label="مسح البحث"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        )}
-      </div>
+      {/* بحث + فلتر بالسكشن + ترتيب */}
+      <CatalogToolbar
+        search={search}
+        onSearch={setSearch}
+        placeholder="دوّر على ملخص…"
+        searchLabel="البحث في الملخصات"
+        subjects={subjects}
+        subject={subject}
+        onSubject={setSubject}
+        sort={sort}
+        onSort={setSort}
+      />
 
       {isLoading ? (
         <div className="space-y-3">
@@ -89,11 +84,11 @@ export function SummariesView() {
           ))}
         </div>
       ) : bySubject.length > 0 ? (
-        bySubject.map(([subject, subjectSummaries]) => (
-          <section key={subject} className="space-y-3" aria-label={`ملخصات ${subject}`}>
+        bySubject.map(([subjectName, subjectSummaries]) => (
+          <section key={subjectName} className="space-y-3" aria-label={`ملخصات ${subjectName}`}>
             <h2 className="flex items-center gap-2 text-base font-black text-primary">
               <span className="h-5 w-1.5 rounded-full bg-primary" />
-              {subject}
+              {subjectName}
               <span className="text-xs font-bold text-muted-foreground">({subjectSummaries.length})</span>
             </h2>
             <div className="grid gap-3 lg:grid-cols-2">
@@ -137,14 +132,25 @@ export function SummariesView() {
       ) : (
         <EmptyState
           icon={SearchX}
-          title={search ? `مفيش نتايج للبحث «${search}»` : "لسه مفيش ملخصات"}
+          title={
+            search || subject
+              ? `مفيش نتايج${search ? ` للبحث «${search}»` : ""}`
+              : "لسه مفيش ملخصات"
+          }
           description={
-            search
-              ? "جرّب كلمة تانية أو امسح البحث."
+            search || subject
+              ? "جرّب كلمة تانية أو امسح الفلتر."
               : "أول ما ينزل ملخص جديد هتلاقيه هنا."
           }
-          actionLabel={search ? "امسح البحث" : "رجّع للرئيسية"}
-          onAction={() => (search ? setSearch("") : navigate("/"))}
+          actionLabel={search || subject ? "امسح الفلتر" : "رجّع للرئيسية"}
+          onAction={() => {
+            if (search || subject) {
+              setSearch("");
+              setSubject("");
+            } else {
+              navigate("/");
+            }
+          }}
         />
       )}
 
@@ -154,6 +160,11 @@ export function SummariesView() {
         title={viewer?.title ?? ""}
         url={viewer?.url ?? null}
         kind="pdf"
+        downloadBlocked={!user}
+        onDownloadBlocked={() => {
+          setViewer(null);
+          navigate(`/login?next=${encodeURIComponent(route.path)}`);
+        }}
       />
     </div>
   );

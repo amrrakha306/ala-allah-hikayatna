@@ -1,10 +1,11 @@
 "use client";
 
 // ═══════════════════════════════════════════════════════
-// صفحة الامتحانات: المنشورة فقط، مقسمة بالمادة
+// صفحة الامتحانات: الكتالوج العام (بدون تسجيل للعرض)
+// بحث + فلتر بالسكشن + ترتيب + تجميع بالمادة
 // ═══════════════════════════════════════════════════════
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import {
@@ -26,20 +27,36 @@ import { percentageColor, questionsCount } from "@/components/app/shared/format"
 import { EmptyState } from "@/components/app/shared/empty-state";
 import { PageHeading } from "@/components/app/shared/page-heading";
 import { StaggerGroup, StaggerItem } from "@/components/app/motion";
-
-async function fetchExams(): Promise<ExamListItem[]> {
-  const res = await fetch("/api/exams");
-  if (!res.ok) throw new Error("فشل تحميل الامتحانات");
-  const data = await res.json();
-  return data.exams;
-}
+import {
+  CatalogToolbar,
+  filterBySearch,
+  filterBySubject,
+  sortCatalog,
+  uniqueSubjects,
+  type CatalogSort,
+} from "@/components/app/catalog-controls";
+import { fetchExamsList } from "@/lib/demo-data";
 
 export function ExamsView() {
   const { navigate } = useRouter();
   const [scope, setScope] = useState<"ALL" | "LECTURE" | "SECTION">("ALL");
-  const { data: exams, isLoading, error } = useQuery({ queryKey: ["exams"], queryFn: fetchExams });
+  const [search, setSearch] = useState("");
+  const [subject, setSubject] = useState("");
+  const [sort, setSort] = useState<CatalogSort>("newest");
+  const { data: exams, isLoading, error } = useQuery({ queryKey: ["exams"], queryFn: fetchExamsList });
 
-  const shown = (exams ?? []).filter((exam) => scope === "ALL" || exam.scope === scope);
+  const byScope = useMemo(
+    () => (exams ?? []).filter((exam) => scope === "ALL" || exam.scope === scope),
+    [exams, scope]
+  );
+  const subjects = useMemo(() => uniqueSubjects(byScope), [byScope]);
+
+  // ترتيب الفلترة: بحث → سكشن → ترتيب
+  const shown = useMemo(() => {
+    let list = filterBySearch(byScope, search);
+    list = filterBySubject(list, subject);
+    return sortCatalog(list, sort);
+  }, [byScope, search, subject, sort]);
 
   // تجميع حسب المادة
   const bySubject = new Map<string, ExamListItem[]>();
@@ -58,7 +75,7 @@ export function ExamsView() {
       />
 
       {/* فلتر: امتحانات المحاضرات / السكاشن */}
-      <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="نوع الامتحان">
+      <div className="nice-scroll -mx-1 flex gap-1.5 overflow-x-auto px-1" role="tablist" aria-label="نوع الامتحان">
         {([
           { key: "ALL", label: "الكل" },
           { key: "LECTURE", label: "امتحانات المحاضرات" },
@@ -71,7 +88,10 @@ export function ExamsView() {
               key={tab.key}
               role="tab"
               aria-selected={isActive}
-              onClick={() => setScope(tab.key)}
+              onClick={() => {
+                setScope(tab.key);
+                setSubject("");
+              }}
               className={`relative whitespace-nowrap rounded-xl px-4 py-2 text-sm font-bold transition-colors ${
                 isActive
                   ? "text-primary-foreground"
@@ -94,6 +114,19 @@ export function ExamsView() {
         })}
       </div>
 
+      {/* بحث + فلتر بالسكشن + ترتيب */}
+      <CatalogToolbar
+        search={search}
+        onSearch={setSearch}
+        placeholder="دوّر على امتحان…"
+        searchLabel="البحث في الامتحانات"
+        subjects={subjects}
+        subject={subject}
+        onSubject={setSubject}
+        sort={sort}
+        onSort={setSort}
+      />
+
       {isLoading ? (
         <div className="space-y-3">
           {[...Array(3)].map((_, i) => (
@@ -110,12 +143,12 @@ export function ExamsView() {
             </Button>
           </CardContent>
         </Card>
-      ) : exams && exams.length > 0 ? (
-        [...bySubject.entries()].map(([subject, subjectExams]) => (
-          <section key={subject} className="space-y-3" aria-label={`امتحانات ${subject}`}>
+      ) : bySubject.size > 0 ? (
+        [...bySubject.entries()].map(([subjectName, subjectExams]) => (
+          <section key={subjectName} className="space-y-3" aria-label={`امتحانات ${subjectName}`}>
             <h2 className="flex items-center gap-2 text-base font-black text-primary">
               <span className="h-5 w-1.5 rounded-full bg-primary" />
-              {subject}
+              {subjectName}
               <span className="text-xs font-bold text-muted-foreground">({subjectExams.length})</span>
             </h2>
             <StaggerGroup className="grid gap-3 lg:grid-cols-2" stagger={0.06}>
@@ -196,10 +229,21 @@ export function ExamsView() {
       ) : (
         <EmptyState
           icon={FileQuestion}
-          title="مفيش امتحانات منشورة لسه"
-          description="أول ما ينزل امتحان جديد هتلاقيه هنا. تقدر ترجع للرئيسية وتشوف المحاضرات والملخصات."
-          actionLabel="رجّع للرئيسية"
-          onAction={() => navigate("/")}
+          title={search || subject ? "مفيش نتايج للفلتر الحالي" : "مفيش امتحانات منشورة لسه"}
+          description={
+            search || subject
+              ? "جرّب كلمة تانية أو امسح الفلتر."
+              : "أول ما ينزل امتحان جديد هتلاقيه هنا. تقدر ترجع للرئيسية وتشوف المحاضرات والملخصات."
+          }
+          actionLabel={search || subject ? "امسح الفلتر" : "رجّع للرئيسية"}
+          onAction={() => {
+            if (search || subject) {
+              setSearch("");
+              setSubject("");
+            } else {
+              navigate("/");
+            }
+          }}
         />
       )}
     </div>

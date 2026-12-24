@@ -214,12 +214,17 @@ export function PageFade({
   children: ReactNode;
 }) {
   const ok = useMotionOk();
+  // أول رسم (SSR) بدون إخفاء — المحتوى الثابت يظهر قبل تحميل الجافاسكريبت
+  const [firstPaint, setFirstPaint] = useState(true);
+  useEffect(() => {
+    setFirstPaint(false);
+  }, []);
   if (!ok) return <>{children}</>;
   return (
     <AnimatePresence mode="wait" initial={false}>
       <motion.div
         key={routeKey}
-        initial={{ opacity: 0, x: direction * 34, scale: 0.992 }}
+        initial={firstPaint ? false : { opacity: 0, x: direction * 34, scale: 0.992 }}
         animate={{ opacity: 1, x: 0, scale: 1 }}
         exit={{ opacity: 0, x: direction * -22, scale: 0.994, transition: { duration: 0.18, ease: EASE_SOFT } }}
         transition={{ duration: 0.34, ease: EASE_SOFT }}

@@ -1,16 +1,12 @@
 // ═══════════════════════════════════════════════════════
-// GET /api/lectures — كل المحاضرات (للمسجلين فقط)
+// GET /api/lectures — كل المحاضرات للكتالوج العام (بدون تسجيل)
 // يدعم ?q= للبحث في العنوان والوصف و ?subject= للفلترة بالمادة
 // ═══════════════════════════════════════════════════════
 
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { requireUser } from "@/lib/auth";
 
 export async function GET(req: NextRequest) {
-  const { error } = await requireUser();
-  if (error) return error;
-
   try {
     const q = (req.nextUrl.searchParams.get("q") ?? "").trim().toLowerCase();
     const subject = (req.nextUrl.searchParams.get("subject") ?? "").trim();

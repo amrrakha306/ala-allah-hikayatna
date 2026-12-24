@@ -28,7 +28,6 @@ import { AdminLecturesView } from "@/components/app/admin/admin-lectures-view";
 import { AdminSummariesView } from "@/components/app/admin/admin-summaries-view";
 import { AdminResultsView } from "@/components/app/admin/admin-results-view";
 import { AdminStatsView } from "@/components/app/admin/admin-stats-view";
-import { GuestPreview } from "@/components/app/guest-preview";
 import { LegalView } from "@/components/app/legal-view";
 import { ResetView } from "@/components/app/reset-view";
 import { Button } from "@/components/ui/button";
@@ -123,13 +122,13 @@ function StudentSwitch() {
       // الزائر يشوف صفحة تعريفية، والمسجل يشوف صفحته
       return user ? <HomeView /> : <LandingView />;
     case "exams":
-      return user ? <ExamsView /> : <GuestPreview kind="exams" />;
+      return <ExamsView />;
     case "lectures":
-      return user ? <LecturesLibrary /> : <GuestPreview kind="lectures" />;
+      return <LecturesLibrary />;
     case "sections":
-      return user ? <SectionsLibrary /> : <GuestPreview kind="lectures" />;
+      return <SectionsLibrary />;
     case "files":
-      return user ? <FilesLibrary /> : <GuestPreview kind="lectures" />;
+      return <FilesLibrary />;
     case "terms":
       return <LegalView kind="terms" />;
     case "privacy":
@@ -178,15 +177,18 @@ function useDocumentTitle(path: string) {
 
 // ─── بوابة الحماية ───────────────────────────────────────
 
-// صفحات مفتوحة للزائر (معاينة + قانوني + إعادة تعيين)
-const PUBLIC_PATHS = ["/", "/login", "/exams", "/lectures", "/terms", "/privacy", "/reset"];
+// جذور المسارات المفتوحة للزائر (الكتالوج كامل + قانوني + إعادة تعيين)
+// الامتحان أثناء الحل (/exam/:id/take) والنتايج (/my-results, /result/:id) محميين
+const PUBLIC_ROOTS = ["", "login", "exams", "lectures", "sections", "files", "summaries", "exam", "terms", "privacy", "reset"];
 
 function ViewSwitch() {
   const { route } = useRouter();
   const { user, loading } = useAuth();
   useDocumentTitle(route.path);
 
-  const isTakingExam = route.segments[0] === "exam" && route.segments[2] === "take";
+  const root = route.segments[0] ?? "";
+  const isTakingExam = root === "exam" && route.segments[2] === "take";
+  const isPublic = PUBLIC_ROOTS.includes(root) && !isTakingExam;
 
   // شاشة الامتحان = ملء الشاشة (بدون هيدر ونافيغيشن)
   if (isTakingExam && !loading && user) {
@@ -195,15 +197,23 @@ function ViewSwitch() {
 
   let content: ReactNode;
   if (loading) {
+    // الرئيسية: نعرض الصفحة التعريفية من أول لحظة (HTML ثابت بدون انتظار JS)
+    if (route.path === "/") {
+      return (
+        <AppShell>
+          <LandingView />
+        </AppShell>
+      );
+    }
     content = <Splash />;
   } else if (route.path === "/login") {
     if (user) return <Redirect to="/" replace />;
     // صفحة الدخول ملء الشاشة — بدون ناف بار ولا لينكات
     return <AuthView />;
-  } else if (!user && !PUBLIC_PATHS.includes(route.path)) {
-    // الرئيسية وصفحات المعاينة والدخول مفتوحة للزوار — الباقي محمي
+  } else if (!user && !isPublic) {
+    // الرئيسية والكتالوج والدخول مفتوحة للزوار — الباقي محمي
     content = <Redirect to={`/login?next=${encodeURIComponent(route.path)}`} replace />;
-  } else if (route.segments[0] === "admin" && user && user.role !== "ADMIN") {
+  } else if (root === "admin" && user && user.role !== "ADMIN") {
     content = <Redirect to="/" replace />;
   } else {
     content = <StudentSwitch />;

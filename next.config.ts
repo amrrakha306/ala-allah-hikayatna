@@ -9,6 +9,7 @@ const nextConfig: NextConfig = isPages
   ? {
       output: "export",
       basePath: pagesBasePath,
+      assetPrefix: pagesBasePath,
       trailingSlash: true,
       images: { unoptimized: true },
       env: {

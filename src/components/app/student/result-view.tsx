@@ -21,6 +21,14 @@ import {
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
 import { useRouter } from "@/components/app/router";
 import { QuestionTypeBadge } from "@/components/app/shared/question-meta";
 import { AttemptStatusBadge, formatArabicDate, percentageColor } from "@/components/app/shared/format";
@@ -122,7 +130,7 @@ export function ResultView({ attemptId }: { attemptId: string }) {
             {error instanceof Error ? error.message : "النتيجة مش موجودة"}
           </p>
           <Button onClick={() => navigate("/exams")} variant="secondary" className="rounded-xl font-bold">
-            الامتحانات
+            رجوع للامتحانات
           </Button>
         </CardContent>
       </Card>
@@ -146,6 +154,23 @@ export function ResultView({ attemptId }: { attemptId: string }) {
         <span className="liquid-blob absolute -top-28 -end-20 h-[320px] w-[320px] bg-[#B4762A]/[0.08] blur-3xl" />
         <span className="liquid-blob liquid-blob-slow absolute -start-24 top-1/3 h-[300px] w-[300px] bg-[#6B5642]/[0.07] blur-3xl" />
       </div>
+
+      {/* breadcrumb */}
+      <Breadcrumb>
+        <BreadcrumbList className="text-[13px] font-bold">
+          <BreadcrumbItem>
+            <BreadcrumbLink href="#/" className="text-muted-foreground">الرئيسية</BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem>
+            <BreadcrumbLink href="#/exams" className="text-muted-foreground">الامتحانات</BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem>
+            <BreadcrumbPage className="font-black">نتيجة الامتحان</BreadcrumbPage>
+          </BreadcrumbItem>
+        </BreadcrumbList>
+      </Breadcrumb>
 
       {/* بطاقة النتيجة */}
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
@@ -196,6 +221,9 @@ export function ResultView({ attemptId }: { attemptId: string }) {
               </Button>
               <Button onClick={() => navigate("/my-results")} className="btn-liquid gap-2 rounded-xl font-bold text-white">
                 كل نتايجي <ArrowRight className="h-4 w-4" />
+              </Button>
+              <Button onClick={() => navigate("/exams")} variant="outline" className="gap-2 rounded-xl font-bold">
+                رجوع للامتحانات
               </Button>
             </div>
           </div>
