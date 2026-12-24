@@ -61,6 +61,7 @@ server.log
 AGENTS.md
 /public/uploads/*
 !/public/uploads/.gitkeep
+!/public/uploads/*.pdf
 
 # ─── ملفات بيئة التشغيل المحلية (Sandbox) — ليست جزءًا من المشروع ───
 /tool-results/

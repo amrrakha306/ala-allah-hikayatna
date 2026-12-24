@@ -140,13 +140,14 @@ function AuthProvider({ children }: { children: ReactNode }) {
 
 function ServiceWorkerRegistrar() {
   useEffect(() => {
-    // النسخة الثابتة (GitHub Pages) بدون Service Worker
-    if (process.env.NEXT_PUBLIC_DEMO === "1") return;
-    if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
-      navigator.serviceWorker.register("/sw.js").catch((err) => {
+    if (!("serviceWorker" in navigator)) return;
+    if (!window.location.protocol.startsWith("http")) return;
+    const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+    navigator.serviceWorker
+      .register(`${base}/sw.js`, { scope: `${base}/` })
+      .catch((err) => {
         console.warn("SW registration failed:", err);
       });
-    }
   }, []);
   return null;
 }

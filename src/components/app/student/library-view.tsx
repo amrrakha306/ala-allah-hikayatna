@@ -5,7 +5,7 @@
 // الكتالوج مفتوح للزائر — الدخول مطلوب لتشغيل الفيديو أو التحميل
 // ═══════════════════════════════════════════════════════
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { Play, FileText, CalendarDays, SearchX, type LucideIcon } from "lucide-react";
@@ -29,6 +29,7 @@ import {
   type CatalogSort,
 } from "@/components/app/catalog-controls";
 import { fetchMaterialsList } from "@/lib/demo-data";
+import { arabicCount, type CountForms } from "@/lib/count-label";
 
 export interface LibraryTab {
   key: string;
@@ -44,6 +45,7 @@ export function LibraryView({
   tabs,
   searchPlaceholder,
   emptyLabel,
+  unit,
 }: {
   title: string;
   subtitle: string;
@@ -52,6 +54,7 @@ export function LibraryView({
   tabs: LibraryTab[];
   searchPlaceholder: string;
   emptyLabel: string;
+  unit: CountForms;
 }) {
   const { route, navigate } = useRouter();
   const { user } = useAuth();
@@ -61,10 +64,27 @@ export function LibraryView({
   const [activeTab, setActiveTab] = useState(tabs[0]?.key ?? "");
   const [viewer, setViewer] = useState<{ title: string; url: string; kind: "pdf" | "video" } | null>(null);
 
-  const { data: materials, isLoading } = useQuery({
+  const { data: materials, isLoading, error, refetch } = useQuery({
     queryKey: ["materials", scope],
     queryFn: () => fetchMaterialsList(scope),
   });
+
+  // لينك مباشر من الرئيسية: /lectures?open=<id> يفتح العنصر على طول
+  const openedRef = useRef<string | null>(null);
+  useEffect(() => {
+    const openId = route.query.get("open");
+    if (!openId || !materials || openedRef.current === openId) return;
+    const item = materials.find((m) => m.id === openId);
+    if (!item) return;
+    if (item.videoUrl) {
+      if (!user) return;
+      openedRef.current = openId;
+      setViewer({ title: item.title, url: item.videoUrl, kind: "video" });
+    } else if (item.pdfUrl) {
+      openedRef.current = openId;
+      setViewer({ title: item.title, url: item.pdfUrl, kind: "pdf" });
+    }
+  }, [materials, route.query, user]);
 
   const activeKinds = tabs.find((t) => t.key === activeTab)?.kinds ?? [];
 
@@ -97,7 +117,18 @@ export function LibraryView({
 
   return (
     <div className="space-y-5">
-      <PageHeading icon={Icon} title={title} subtitle={subtitle} />
+      <PageHeading
+        icon={Icon}
+        title={title}
+        subtitle={subtitle}
+        aside={
+          !isLoading && !error ? (
+            <span className="rounded-lg bg-primary/10 px-2.5 py-1 text-xs font-bold text-primary">
+              {arabicCount((materials ?? []).length, unit)}
+            </span>
+          ) : undefined
+        }
+      />
 
       {/* التبويبات */}
       {tabs.length > 1 && (
@@ -156,6 +187,14 @@ export function LibraryView({
             <Skeleton key={i} className="h-32 rounded-2xl" />
           ))}
         </div>
+      ) : error ? (
+        <EmptyState
+          icon={SearchX}
+          title={`حصل خطأ في تحميل ${emptyLabel}`}
+          description="المحتوى مش ظاهر دلوقتي. جرّب تاني."
+          actionLabel="جرّب تاني"
+          onAction={() => refetch()}
+        />
       ) : bySubject.length > 0 ? (
         bySubject.map(([subjectName, items]) => (
           <section key={subjectName} className="space-y-3" aria-label={`${title} — ${subjectName}`}>

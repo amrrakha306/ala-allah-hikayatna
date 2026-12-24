@@ -5,7 +5,7 @@
 // الكتالوج مفتوح للزائر — التحميل بس يحتاج تسجيل دخول
 // ═══════════════════════════════════════════════════════
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { FileText, BookOpenText, CalendarDays, SearchX } from "lucide-react";
@@ -28,6 +28,7 @@ import {
   type CatalogSort,
 } from "@/components/app/catalog-controls";
 import { fetchSummariesList } from "@/lib/demo-data";
+import { arabicCount } from "@/lib/count-label";
 
 export function SummariesView() {
   const { route, navigate } = useRouter();
@@ -36,7 +37,18 @@ export function SummariesView() {
   const [subject, setSubject] = useState("");
   const [sort, setSort] = useState<CatalogSort>("newest");
   const [viewer, setViewer] = useState<{ title: string; url: string } | null>(null);
-  const { data: summaries, isLoading } = useQuery({ queryKey: ["summaries"], queryFn: fetchSummariesList });
+  const { data: summaries, isLoading, error, refetch } = useQuery({ queryKey: ["summaries"], queryFn: fetchSummariesList });
+
+  // لينك مباشر من الرئيسية: /summaries?open=<id> يفتح الملخص على طول
+  const openedRef = useRef<string | null>(null);
+  useEffect(() => {
+    const openId = route.query.get("open");
+    if (!openId || !summaries || openedRef.current === openId) return;
+    const item = summaries.find((s) => s.id === openId);
+    if (!item?.pdfUrl) return;
+    openedRef.current = openId;
+    setViewer({ title: item.title, url: item.pdfUrl });
+  }, [summaries, route.query]);
 
   const subjects = useMemo(() => uniqueSubjects(summaries ?? []), [summaries]);
 
@@ -62,6 +74,13 @@ export function SummariesView() {
         icon={FileText}
         title="الملخصات"
         subtitle="ملخصات PDF — اقرا من التطبيق أو حمّل على طول"
+        aside={
+          !isLoading && !error ? (
+            <span className="rounded-lg bg-primary/10 px-2.5 py-1 text-xs font-bold text-primary">
+              {arabicCount((summaries ?? []).length, { one: "ملخص", two: "ملخص", few: "ملخصات" })}
+            </span>
+          ) : undefined
+        }
       />
 
       {/* بحث + فلتر بالسكشن + ترتيب */}
@@ -83,6 +102,14 @@ export function SummariesView() {
             <Skeleton key={i} className="h-28 rounded-2xl" />
           ))}
         </div>
+      ) : error ? (
+        <EmptyState
+          icon={SearchX}
+          title="حصل خطأ في تحميل الملخصات"
+          description="الملخصات مش ظاهرة دلوقتي. جرّب تاني."
+          actionLabel="جرّب تاني"
+          onAction={() => refetch()}
+        />
       ) : bySubject.length > 0 ? (
         bySubject.map(([subjectName, subjectSummaries]) => (
           <section key={subjectName} className="space-y-3" aria-label={`ملخصات ${subjectName}`}>

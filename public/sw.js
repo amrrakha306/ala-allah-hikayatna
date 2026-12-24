@@ -1,28 +1,34 @@
 // ═══════════════════════════════════════════════════════
 // Service Worker — منصة "على الله حكايتنا 😴📚"
+// بيشتغل تحت أي بادئة (مثل /ala-allah-hikayatna على GitHub Pages)
 // استراتيجية: الشبكة أولًا، والكاش احتياطي عند انقطاع النت
 // ═══════════════════════════════════════════════════════
 
-const VERSION = "hikayatna-v4";
+const VERSION = "hikayatna-v5";
+const BASE = new URL(self.registration.scope).pathname.replace(/\/$/, "");
 const STATIC_CACHE = `${VERSION}-static`;
 const SHELL_CACHE = `${VERSION}-shell`;
 
-// الأصول الأساسية للتثبيت (الأيقونات + الواجهة)
+// الأصول الأساسية للتثبيت
 const PRECACHE = [
-  "/",
-  "/manifest.json",
-  "/brand/mark.png",
-  "/mascot.jpg",
-  "/icons/icon-192.png",
-  "/icons/icon-512.png",
-  "/icons/apple-touch-icon.png",
+  `${BASE}/`,
+  `${BASE}/index.html`,
+  `${BASE}/manifest.json`,
+  `${BASE}/brand/mark.png`,
+  `${BASE}/mascot.jpg`,
+  `${BASE}/app-preview.png`,
+  `${BASE}/icons/icon-192.png`,
+  `${BASE}/icons/icon-512.png`,
+  `${BASE}/icons/apple-touch-icon.png`,
 ];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(SHELL_CACHE)
-      .then((cache) => cache.addAll(PRECACHE).catch(() => undefined))
+      .then((cache) =>
+        Promise.allSettled(PRECACHE.map((url) => cache.add(url).catch(() => undefined)))
+      )
       .then(() => self.skipWaiting())
   );
 });
@@ -42,33 +48,41 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+function isCacheable(url, response) {
+  if (!url.pathname.startsWith(`${BASE}/`) && url.pathname !== `${BASE}` && url.pathname !== `${BASE}/`) {
+    return false;
+  }
+  const p = url.pathname;
+  if (p === `${BASE}/` || p === `${BASE}/index.html`) return true;
+  if (p.startsWith(`${BASE}/_next/static/`)) return true;
+  if (p.startsWith(`${BASE}/icons/`)) return true;
+  if (p.startsWith(`${BASE}/brand/`)) return true;
+  if (p === `${BASE}/mascot.jpg` || p === `${BASE}/app-preview.png` || p === `${BASE}/manifest.json`) return true;
+  if (p.startsWith(`${BASE}/uploads/`)) {
+    // نخزن الملفات الحقيقية بس — لو السيرفر رجّع HTML يبقى الملف مش موجود
+    const type = (response.headers.get("content-type") || "").toLowerCase();
+    return type.includes("pdf");
+  }
+  return false;
+}
+
 self.addEventListener("fetch", (event) => {
   const { request } = event;
-
-  // الـ API دايمًا من الشبكة (بيانات حية)
-  if (new URL(request.url).pathname.startsWith("/api/")) return;
-
-  // غير GET → تجاهل
   if (request.method !== "GET") return;
+
+  const url = new URL(request.url);
+  // الطلبات الخارجية (YouTube وغيره) تسيب الشبكة تتعامل معاها
+  if (url.origin !== self.location.origin) return;
+  // الـ API دايمًا من الشبكة (بيانات حية)
+  if (url.pathname.startsWith(`${BASE}/api/`) || url.pathname.startsWith("/api/")) return;
 
   // الشبكة أولًا مع الرجوع للكاش عند الفشل (أوفلاين)
   event.respondWith(
     fetch(request)
       .then((response) => {
-        if (response && response.status === 200 && response.type === "basic") {
-          const url = new URL(request.url);
-          const isCacheable =
-            url.pathname === "/" ||
-            url.pathname.startsWith("/_next/static/") ||
-            url.pathname.startsWith("/icons/") ||
-            url.pathname.startsWith("/uploads/") ||
-            url.pathname === "/mascot.jpg" ||
-            url.pathname === "/brand/mark.png" ||
-            url.pathname === "/manifest.json";
-          if (isCacheable) {
-            const clone = response.clone();
-            caches.open(STATIC_CACHE).then((cache) => cache.put(request, clone));
-          }
+        if (response && response.status === 200 && response.type === "basic" && isCacheable(url, response)) {
+          const clone = response.clone();
+          caches.open(STATIC_CACHE).then((cache) => cache.put(request, clone));
         }
         return response;
       })
@@ -77,7 +91,8 @@ self.addEventListener("fetch", (event) => {
         if (cached) return cached;
         // صفحة الواجهة كاحتياطي أخير للتنقل
         if (request.mode === "navigate") {
-          const shell = await caches.match("/");
+          const shell =
+            (await caches.match(`${BASE}/`)) || (await caches.match(`${BASE}/index.html`));
           if (shell) return shell;
         }
         return new Response("أوفلاين — مفيش نت", {

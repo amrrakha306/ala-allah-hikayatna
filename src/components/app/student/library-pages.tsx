@@ -21,7 +21,8 @@ export function LecturesLibrary() {
         { key: "videos", label: "فيديوهات الشرح", kinds: ["VIDEO"] },
       ]}
       searchPlaceholder="دوّر على محاضرة…"
-      emptyLabel="محاضرات"
+      emptyLabel="المحاضرات"
+      unit={{ one: "محاضرة", two: "محاضرة", few: "محاضرات" }}
     />
   );
 }
@@ -39,7 +40,8 @@ export function SectionsLibrary() {
         { key: "videos", label: "فيديوهات الشرح", kinds: ["VIDEO"] },
       ]}
       searchPlaceholder="دوّر على سكشن…"
-      emptyLabel="سكاشن"
+      emptyLabel="السكاشن"
+      unit={{ one: "سكشن", two: "سكشن", few: "سكاشن" }}
     />
   );
 }
@@ -56,7 +58,8 @@ export function FilesLibrary() {
         { key: "papers", label: "أسئلة السنين السابقة", kinds: ["PAST"] },
       ]}
       searchPlaceholder="دوّر على ملف…"
-      emptyLabel="ملفات"
+      emptyLabel="الملفات"
+      unit={{ one: "ملف", two: "ملف", few: "ملفات" }}
     />
   );
 }

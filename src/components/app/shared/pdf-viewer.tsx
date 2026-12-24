@@ -2,10 +2,12 @@
 
 // ═══════════════════════════════════════════════════════
 // عارض المحتوى: PDF (ملف مرفوع أو Drive) أو فيديو (YouTube)
-// داخل التطبيق + زر تحميل
+// قبل الفتح بيتأكد إن الملف موجود فعلاً ونوع محتواه صح
+// (GitHub Pages بترجّع صفحة HTML لأي مسار مش موجود)
 // ═══════════════════════════════════════════════════════
 
-import { Download, Lock, FileText } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { Download, Lock, FileText, FileX2, Loader2, RefreshCw } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -42,6 +44,83 @@ export function getVideoEmbedUrl(url: string): string {
   return url;
 }
 
+/** رابط محلي على نفس الموقع (يحتاج تحقق صارم) */
+function isLocalUrl(url: string): boolean {
+  if (url.startsWith("/")) return true;
+  try {
+    return new URL(url, window.location.origin).origin === window.location.origin;
+  } catch {
+    return false;
+  }
+}
+
+type Availability = "checking" | "ready" | "missing";
+
+/**
+ * يتأكد إن الملف متاح فعلاً:
+ * - PDF محلي: لازم HEAD يرجّع 200 و content-type فيه pdf
+ * - فيديو يوتيوب: رابط معروف → متاح
+ * - أي رابط خارجي تاني: HEAD لو الإجابة HTML أو 404 → غير متاح
+ */
+async function checkAvailability(url: string, kind: "pdf" | "video"): Promise<boolean> {
+  const local = isLocalUrl(url);
+
+  if (kind === "video" && !local && getVideoEmbedUrl(url) !== url) {
+    // رابط يوتيوب صالح — الـ iframe هو اللي بيتحقق من التشغيل
+    return true;
+  }
+
+  try {
+    const res = await fetch(url, { method: "HEAD", cache: "no-store" });
+    if (!res.ok) return local ? false : res.status !== 404 && res.status !== 410;
+    const type = (res.headers.get("content-type") ?? "").toLowerCase();
+    if (kind === "pdf") {
+      if (type.includes("pdf") || type.includes("octet-stream")) return true;
+      // صفحة HTML معناها الملف مش موجود (GitHub Pages / Drive)
+      if (type.includes("text/html")) return false;
+      // روابط خارجية بترفض طلب HEAD أو ترجع نوع غريب — نسيبها تفتح
+      return !local;
+    }
+    // فيديو
+    if (type.startsWith("video/") || type.includes("octet-stream")) return true;
+    if (type.includes("text/html")) return false;
+    return !local;
+  } catch {
+    // فشل الشبكة على رابط خارجي (CORS) — مش معناه إن الملف ناقص
+    return !local && kind === "pdf";
+  }
+}
+
+/** زر إعادة المحاولة + رسالة واضحة */
+function MissingState({
+  kind,
+  onRetry,
+}: {
+  kind: "pdf" | "video";
+  onRetry: () => void;
+}) {
+  return (
+    <div className="flex h-full flex-col items-center justify-center gap-3 px-5 text-center" role="alert">
+      <span className="flex h-16 w-16 items-center justify-center rounded-full bg-destructive/10 text-destructive">
+        <FileX2 className="h-8 w-8" />
+      </span>
+      <div className="space-y-1">
+        <p className="text-base font-black text-foreground">
+          {kind === "pdf" ? "الملف غير متاح" : "الفيديو غير متاح"}
+        </p>
+        <p className="mx-auto max-w-sm text-sm leading-relaxed text-muted-foreground">
+          {kind === "pdf"
+            ? "الملف مش موجود على السيرفر دلوقتي. جرّب تاني، أو اختار عنصر تاني من الكتالوج."
+            : "رابط الفيديو مش شغال أو مش موجود. جرّب تاني، أو اختار عنصر تاني."}
+        </p>
+      </div>
+      <Button type="button" onClick={onRetry} variant="secondary" className="gap-1.5 rounded-xl font-bold">
+        <RefreshCw className="h-4 w-4" /> جرّب تاني
+      </Button>
+    </div>
+  );
+}
+
 export function ContentViewer({
   open,
   onOpenChange,
@@ -60,7 +139,34 @@ export function ContentViewer({
   downloadBlocked?: boolean;
   onDownloadBlocked?: () => void;
 }) {
-  const embedUrl = url ? (kind === "pdf" ? getPdfEmbedUrl(url) : getVideoEmbedUrl(url)) : null;
+  const [status, setStatus] = useState<Availability>("checking");
+  const [attempt, setAttempt] = useState(0);
+
+  const runCheck = useCallback(() => {
+    if (!url) {
+      setStatus("missing");
+      return;
+    }
+    let cancelled = false;
+    setStatus("checking");
+    checkAvailability(url, kind).then((ok) => {
+      if (!cancelled) setStatus(ok ? "ready" : "missing");
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [url, kind]);
+
+  useEffect(() => {
+    if (!open) {
+      setStatus("checking");
+      return;
+    }
+    return runCheck();
+  }, [open, runCheck, attempt]);
+
+  const embedUrl =
+    status === "ready" && url ? (kind === "pdf" ? getPdfEmbedUrl(url) : getVideoEmbedUrl(url)) : null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -75,7 +181,7 @@ export function ContentViewer({
               {kind === "pdf" ? "عرض ملف PDF" : "تشغيل الفيديو"}
             </DialogDescription>
           </div>
-          {url && downloadBlocked ? (
+          {status === "ready" && url && downloadBlocked ? (
             <Button
               type="button"
               variant="secondary"
@@ -84,7 +190,7 @@ export function ContentViewer({
             >
               <Lock className="h-4 w-4" /> تحميل
             </Button>
-          ) : url ? (
+          ) : status === "ready" && url ? (
             <Button asChild variant="secondary" className="gap-1.5 rounded-xl font-bold">
               <a href={url} download target="_blank" rel="noopener noreferrer">
                 <Download className="h-4 w-4" /> تحميل
@@ -94,7 +200,14 @@ export function ContentViewer({
         </DialogHeader>
 
         <div className="min-h-0 flex-1 overflow-hidden rounded-xl border border-border/70 bg-muted">
-          {embedUrl ? (
+          {status === "checking" ? (
+            <div className="flex h-full flex-col items-center justify-center gap-3 text-muted-foreground" aria-live="polite">
+              <Loader2 className="h-7 w-7 animate-spin text-primary" />
+              <p className="text-sm font-bold">بنتأكد إن الملف متاح…</p>
+            </div>
+          ) : status === "missing" ? (
+            <MissingState kind={kind} onRetry={() => setAttempt((n) => n + 1)} />
+          ) : embedUrl ? (
             <iframe
               src={embedUrl}
               title={title}
@@ -107,9 +220,11 @@ export function ContentViewer({
           )}
         </div>
 
-        <p className="text-center text-xs text-muted-foreground">
-          لو الملف مش ظاهر فوق، حمّله من زر «تحميل»
-        </p>
+        {status === "ready" && (
+          <p className="text-center text-xs text-muted-foreground">
+            لو الملف مش ظاهر فوق، حمّله من زر «تحميل»
+          </p>
+        )}
       </DialogContent>
     </Dialog>
   );

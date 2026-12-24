@@ -15,7 +15,6 @@ import {
   Repeat,
   Trophy,
   SearchX,
-  Loader2,
   ChevronLeft,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
@@ -36,6 +35,7 @@ import {
   type CatalogSort,
 } from "@/components/app/catalog-controls";
 import { fetchExamsList } from "@/lib/demo-data";
+import { arabicCount } from "@/lib/count-label";
 
 export function ExamsView() {
   const { navigate } = useRouter();
@@ -43,7 +43,7 @@ export function ExamsView() {
   const [search, setSearch] = useState("");
   const [subject, setSubject] = useState("");
   const [sort, setSort] = useState<CatalogSort>("newest");
-  const { data: exams, isLoading, error } = useQuery({ queryKey: ["exams"], queryFn: fetchExamsList });
+  const { data: exams, isLoading, error, refetch } = useQuery({ queryKey: ["exams"], queryFn: fetchExamsList });
 
   const byScope = useMemo(
     () => (exams ?? []).filter((exam) => scope === "ALL" || exam.scope === scope),
@@ -72,6 +72,13 @@ export function ExamsView() {
         icon={FileQuestion}
         title="الامتحانات"
         subtitle="اختار امتحان وابدأ — النتيجة على طول بعد التسليم"
+        aside={
+          !isLoading && !error ? (
+            <span className="rounded-lg bg-primary/10 px-2.5 py-1 text-xs font-bold text-primary">
+              {arabicCount((exams ?? []).length, { one: "امتحان", two: "امتحان", few: "امتحانات" })}
+            </span>
+          ) : undefined
+        }
       />
 
       {/* فلتر: امتحانات المحاضرات / السكاشن */}
@@ -134,15 +141,13 @@ export function ExamsView() {
           ))}
         </div>
       ) : error ? (
-        <Card>
-          <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-            <SearchX className="h-12 w-12 text-muted-foreground/50" />
-            <p className="font-bold text-muted-foreground">حصل خطأ في تحميل الامتحانات — جرّب تاني</p>
-            <Button onClick={() => location.reload()} variant="secondary" className="rounded-xl font-bold">
-              <Loader2 className="h-4 w-4" /> إعادة المحاولة
-            </Button>
-          </CardContent>
-        </Card>
+        <EmptyState
+          icon={SearchX}
+          title="حصل خطأ في تحميل الامتحانات"
+          description="الامتحانات مش ظاهرة دلوقتي. جرّب تاني."
+          actionLabel="جرّب تاني"
+          onAction={() => refetch()}
+        />
       ) : bySubject.size > 0 ? (
         [...bySubject.entries()].map(([subjectName, subjectExams]) => (
           <section key={subjectName} className="space-y-3" aria-label={`امتحانات ${subjectName}`}>

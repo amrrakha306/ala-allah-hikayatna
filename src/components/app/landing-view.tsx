@@ -20,11 +20,13 @@ import {
   MousePointerClick,
   Sparkles,
   Quote,
+  FolderOpen,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "@/components/app/router";
 import { APP_NAME } from "@/components/app/app-shell";
 import { Float, EASE_SOFT } from "@/components/app/motion";
+import { LATEST_EXAM, LATEST_LECTURE, LATEST_SUMMARY } from "@/data";
 
 const FEATURES = [
   {
@@ -163,6 +165,34 @@ export function LandingView() {
   // أرقام صغيرة مش بتضيف قيمة — بنعرض جملة بدالها
   const showNumbers = Boolean(stats && stats.exams + stats.lectures + stats.students > 3);
 
+  // شريط اختصار تحت الهيرو مباشرة — لينك مباشر لكل حاجة
+  const shortcuts = [
+    {
+      label: "أحدث محاضرة",
+      hint: LATEST_LECTURE?.title ?? "المحاضرات",
+      href: LATEST_LECTURE ? `/lectures?open=${LATEST_LECTURE.id}` : "/lectures",
+      icon: Video,
+    },
+    {
+      label: "أحدث امتحان",
+      hint: LATEST_EXAM?.title ?? "الامتحانات",
+      href: LATEST_EXAM ? `/exam/${LATEST_EXAM.id}` : "/exams",
+      icon: FileQuestion,
+    },
+    {
+      label: "أحدث ملخص",
+      hint: LATEST_SUMMARY?.title ?? "الملخصات",
+      href: LATEST_SUMMARY ? `/summaries?open=${LATEST_SUMMARY.id}` : "/summaries",
+      icon: FileText,
+    },
+    {
+      label: "كل الملفات",
+      hint: "حل شيتات وأسئلة سنين سابقة",
+      href: "/files",
+      icon: FolderOpen,
+    },
+  ];
+
   return (
     <div className="font-body-ar text-ink">
       <div className="mx-auto w-full max-w-[1200px] space-y-14 md:space-y-24">
@@ -273,6 +303,31 @@ export function LandingView() {
             </Float>
           </motion.div>
           </div>
+        </section>
+
+        {/* ═══ اختصارات سريعة تحت الهيرو ═══ */}
+        <section aria-label="اختصارات سريعة" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {shortcuts.map((shortcut) => {
+            const Icon = shortcut.icon;
+            return (
+              <button
+                key={shortcut.label}
+                type="button"
+                onClick={() => navigate(shortcut.href)}
+                className="surface surface-hover group flex items-center gap-3 rounded-2xl p-3.5 text-start transition-colors hover:border-primary/30"
+              >
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/[0.09] text-primary ring-1 ring-primary/10 transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                  <Icon className="h-5 w-5" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-black text-ink-strong">{shortcut.label}</span>
+                  <span className="mt-0.5 block truncate text-[11px] text-muted-foreground">
+                    {shortcut.hint}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
         </section>
 
         {/* ═══ شريط الأرقام / جملة بديلة ═══ */}
