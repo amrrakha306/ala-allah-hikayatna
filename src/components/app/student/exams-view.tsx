@@ -75,7 +75,7 @@ export function ExamsView() {
         subtitle="اختار امتحان وابدأ — النتيجة على طول بعد التسليم"
         aside={
           !isLoading && !error ? (
-            <span className="rounded-lg bg-primary/10 px-2.5 py-1 text-xs font-bold text-primary">
+            <span className="rounded-full border border-border bg-card px-3 py-1 text-[11.5px] font-bold text-muted-foreground">
               {arabicCount((exams ?? []).length, { one: "امتحان", two: "امتحان", few: "امتحانات" })}
             </span>
           ) : undefined
@@ -83,7 +83,7 @@ export function ExamsView() {
       />
 
       {/* فلتر: امتحانات المحاضرات / السكاشن */}
-      <div className="nice-scroll -mx-1 flex gap-1.5 overflow-x-auto px-1" role="tablist" aria-label="نوع الامتحان">
+      <div className="nice-scroll -mx-1 flex w-fit gap-0.5 overflow-x-auto rounded-full border border-border/70 bg-card/60 p-1 px-1 backdrop-blur" role="tablist" aria-label="نوع الامتحان">
         {([
           { key: "ALL", label: "الكل" },
           { key: "LECTURE", label: "امتحانات المحاضرات" },
@@ -100,16 +100,14 @@ export function ExamsView() {
                 setScope(tab.key);
                 setSubject("");
               }}
-              className={`relative whitespace-nowrap rounded-xl px-4 py-2 text-sm font-bold transition-colors ${
-                isActive
-                  ? "text-primary-foreground"
-                  : "bg-muted text-muted-foreground hover:bg-muted/70 hover:text-foreground"
+              className={`relative whitespace-nowrap rounded-full px-4 py-1.5 text-[13px] font-bold transition-colors ${
+                isActive ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground"
               }`}
             >
               {isActive && (
                 <motion.span
                   layoutId="exam-scope-pill"
-                  className="absolute inset-0 rounded-xl bg-primary shadow-sm"
+                  className="absolute inset-0 rounded-full bg-primary shadow-sm"
                   transition={{ type: "spring", stiffness: 420, damping: 34 }}
                 />
               )}
@@ -163,14 +161,14 @@ export function ExamsView() {
                 return (
                   <StaggerItem key={exam.id} className="h-full">
                   <Tilt3D className="h-full rounded-[24px]" max={7} onClick={() => navigate(`/exam/${exam.id}`)}>
-                  <Card className="card-3d shine group h-full cursor-pointer border-0 shadow-none">
+                  <Card className="card-pro group h-full cursor-pointer">
                     <CardContent className="space-y-3 p-4 sm:p-5">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0 space-y-1">
                           <span className="inline-block rounded-lg bg-[#B4762A]/12 px-2 py-0.5 text-[11px] font-black text-[#9A611F] shadow-[inset_0_1px_0_rgba(255,255,255,0.5)] dark:bg-[#EBC68C]/15 dark:text-[#EBC68C]">
                             {exam.scope === "SECTION" ? "امتحان سكشن" : "امتحان محاضرة"}
                           </span>
-                          <h3 className="font-black leading-snug">{exam.title}</h3>
+                          <h3 className="font-display-ar text-[17px] font-black leading-snug text-ink-strong">{exam.title}</h3>
                         </div>
                         {exam.hasActiveAttempt ? (
                           <span className="shrink-0 rounded-lg bg-amber-500/15 px-2 py-1 text-xs font-black text-amber-700 dark:text-amber-400">

@@ -34,7 +34,6 @@ import { QuestionTypeBadge } from "@/components/app/shared/question-meta";
 import { AttemptStatusBadge, formatArabicDate, percentageColor } from "@/components/app/shared/format";
 import { scoreFeedback } from "@/lib/grading";
 import { CountUp } from "@/components/app/motion";
-import { Ring3D, OrbitDots } from "@/components/app/three-d";
 import type { QuestionTypeClient } from "@/lib/types";
 
 interface ResultData {
@@ -180,13 +179,11 @@ export function ResultView({ attemptId }: { attemptId: string }) {
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         style={{ transformPerspective: 1100, transformStyle: "preserve-3d" }}
       >
-        <Card className="liquid-card-soft border-0 shadow-lg">
-          <div className="hero-warm flex flex-col items-center gap-4 rounded-[26px] p-6 text-center sm:p-8">
+        <Card className="card-pro relative overflow-hidden">
+          <div className="hero-warm flex flex-col items-center gap-4 p-6 text-center sm:p-9">
             <div className="relative flex items-center justify-center">
-              <span aria-hidden className="pointer-events-none absolute -inset-8">
-                <Ring3D className="absolute inset-0 h-full w-full opacity-40 [animation-duration:16s]" />
-                <OrbitDots />
-              </span>
+              <span aria-hidden className="ring-soft pointer-events-none absolute -inset-5" />
+              <span aria-hidden className="ring-soft pointer-events-none absolute -inset-10 opacity-60" />
               <ScoreRing percentage={pct} />
               <div className="absolute flex flex-col items-center">
                 <span dir="ltr" className={`text-3xl font-black tabular-nums ${percentageColor(pct)}`}>
@@ -226,10 +223,10 @@ export function ResultView({ attemptId }: { attemptId: string }) {
               <Button onClick={shareWhatsApp} variant="secondary" className="gap-2 rounded-xl font-bold">
                 <Share2 className="h-4 w-4" /> شارك نتيجتك
               </Button>
-              <Button onClick={() => navigate(`/exam/${exam.id}`)} variant="secondary" className="gap-2 rounded-xl font-bold">
+              <Button onClick={() => navigate(`/exam/${exam.id}`)} variant="secondary" className="gap-2 rounded-xl border border-border font-bold">
                 <Trophy className="h-4 w-4" /> صفحة الامتحان
               </Button>
-              <Button onClick={() => navigate("/my-results")} className="btn-liquid gap-2 rounded-xl font-bold text-white">
+              <Button onClick={() => navigate("/my-results")} className="gap-2 rounded-xl bg-primary font-bold text-primary-foreground hover:bg-primary/92">
                 كل نتايجي <ArrowRight className="h-4 w-4" />
               </Button>
               <Button onClick={() => navigate("/exams")} variant="outline" className="gap-2 rounded-xl font-bold">

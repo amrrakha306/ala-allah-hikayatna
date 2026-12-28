@@ -73,17 +73,20 @@ export function CatalogToolbar({
   onSort: (value: CatalogSort) => void;
   searchLabel: string;
 }) {
-  const chipBase = "whitespace-nowrap rounded-xl px-4 py-2 text-sm font-bold transition-colors";
+  const chipBase =
+    "whitespace-nowrap rounded-full border px-3.5 py-1.5 text-[12.5px] font-bold transition-colors";
+  const chipOn = "border-primary bg-primary text-primary-foreground";
+  const chipOff = "border-border/70 bg-card/70 text-muted-foreground hover:border-primary/30 hover:text-foreground";
   return (
     <div className="space-y-3">
       {/* البحث */}
       <div className="relative max-w-xl">
-        <Search className="absolute start-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-muted-foreground" />
+        <Search className="absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           value={search}
           onChange={(e) => onSearch(e.target.value)}
           placeholder={placeholder}
-          className="h-12 rounded-xl ps-11 text-base"
+          className="h-11 rounded-2xl border-border bg-card/80 ps-10 text-[14px]"
           aria-label={searchLabel}
         />
         {search && (
@@ -109,11 +112,7 @@ export function CatalogToolbar({
             type="button"
             aria-pressed={subject === ""}
             onClick={() => onSubject("")}
-            className={`${chipBase} ${
-              subject === ""
-                ? "bg-primary text-primary-foreground shadow-sm"
-                : "bg-muted text-muted-foreground hover:bg-muted/70 hover:text-foreground"
-            }`}
+            className={`${chipBase} ${subject === "" ? chipOn : chipOff}`}
           >
             الكل
           </button>
@@ -123,11 +122,7 @@ export function CatalogToolbar({
               type="button"
               aria-pressed={subject === s}
               onClick={() => onSubject(subject === s ? "" : s)}
-              className={`${chipBase} ${
-                subject === s
-                  ? "bg-primary text-primary-foreground shadow-sm"
-                  : "bg-muted text-muted-foreground hover:bg-muted/70 hover:text-foreground"
-              }`}
+              className={`${chipBase} ${subject === s ? chipOn : chipOff}`}
             >
               {s}
             </button>
@@ -136,7 +131,7 @@ export function CatalogToolbar({
 
         {/* الترتيب */}
         <div
-          className="flex shrink-0 items-center gap-1 self-start rounded-xl bg-muted p-1 sm:self-auto"
+          className="flex shrink-0 items-center gap-0.5 self-start rounded-full border border-border/70 bg-card/60 p-1 backdrop-blur sm:self-auto"
           role="group"
           aria-label="ترتيب النتائج"
         >
@@ -144,10 +139,8 @@ export function CatalogToolbar({
             type="button"
             aria-pressed={sort === "newest"}
             onClick={() => onSort("newest")}
-            className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
-              sort === "newest"
-                ? "bg-card text-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
+            className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-[11.5px] font-bold transition-colors ${
+              sort === "newest" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
             }`}
           >
             <ArrowDownWideNarrow className="h-3.5 w-3.5" /> الأحدث
@@ -156,10 +149,8 @@ export function CatalogToolbar({
             type="button"
             aria-pressed={sort === "alpha"}
             onClick={() => onSort("alpha")}
-            className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
-              sort === "alpha"
-                ? "bg-card text-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
+            className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-[11.5px] font-bold transition-colors ${
+              sort === "alpha" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
             }`}
           >
             <ArrowUpNarrowWide className="h-3.5 w-3.5" /> الأبجدي

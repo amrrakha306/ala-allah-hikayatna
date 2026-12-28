@@ -57,7 +57,7 @@ export function MyResultsView() {
               max={6}
               onClick={() => a.status !== "IN_PROGRESS" && navigate(`/result/${a.id}`)}
             >
-            <Card className="card-3d shine cursor-pointer border-0 shadow-none">
+            <Card className="card-pro cursor-pointer">
               <CardContent className="space-y-3 p-4 sm:p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">

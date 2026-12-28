@@ -170,8 +170,8 @@ export function ContentViewer({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex h-[88dvh] max-w-4xl flex-col gap-3 rounded-2xl p-4 sm:p-5" dir="rtl">
-        <DialogHeader className="flex-row items-center justify-between space-y-0 text-start">
+      <DialogContent className="flex h-[88dvh] max-w-4xl flex-col gap-3 rounded-[24px] border-border p-4 shadow-[0_40px_90px_-40px_rgba(0,0,0,0.6)] sm:p-5" dir="rtl">
+        <DialogHeader className="flex-row items-center justify-between space-y-0 pe-9 text-start">
           <div className="min-w-0 flex-1">
             <DialogTitle className="truncate text-base font-black sm:text-lg">
               <span className="me-2 inline-flex">{kind === "pdf" ? <FileText className="h-5 w-5 text-primary" /> : null}</span>
@@ -199,7 +199,7 @@ export function ContentViewer({
           ) : null}
         </DialogHeader>
 
-        <div className="min-h-0 flex-1 overflow-hidden rounded-xl border border-border/70 bg-muted">
+        <div className="min-h-0 flex-1 overflow-hidden rounded-2xl border border-border/70 bg-muted">
           {status === "checking" ? (
             <div className="flex h-full flex-col items-center justify-center gap-3 text-muted-foreground" aria-live="polite">
               <Loader2 className="h-7 w-7 animate-spin text-primary" />

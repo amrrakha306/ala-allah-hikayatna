@@ -106,10 +106,10 @@ export function ExamDetailsView({ examId }: { examId: string }) {
       </div>
 
       <Reveal3D>
-      <Card className="liquid-card-soft relative border-0 shadow-md">
+      <Card className="card-pro relative">
         <CardContent className="space-y-5 p-5 sm:p-7">
           <div className="space-y-2 text-center">
-            <h1 className="text-2xl font-black leading-snug">{exam.title}</h1>
+            <h1 className="font-display-ar text-[24px] font-black leading-snug">{exam.title}</h1>
             {exam.description && <p className="text-sm leading-relaxed text-muted-foreground">{exam.description}</p>}
           </div>
 
@@ -127,7 +127,7 @@ export function ExamDetailsView({ examId }: { examId: string }) {
                   key={item.label}
                   className="td-lift flex flex-col items-center gap-1 rounded-2xl border border-border/60 bg-card/70 p-3 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_10px_18px_-14px_rgba(42,33,27,0.45)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_10px_18px_-12px_rgba(0,0,0,0.7)]"
                 >
-                  <span className="icon-3d h-9 w-9 !rounded-xl">
+                  <span className="icon-tile h-9 w-9 rounded-xl">
                     <Icon className="h-4.5 w-4.5" style={{ width: 18, height: 18 }} />
                   </span>
                   <span className="mt-1 text-lg font-black">{item.value}</span>
@@ -148,7 +148,7 @@ export function ExamDetailsView({ examId }: { examId: string }) {
             <div className="space-y-2">
               <Button
                 onClick={startExam}
-                className="btn-liquid h-14 w-full gap-2 rounded-2xl text-lg font-black text-white shadow-lg"
+                className="h-14 w-full gap-2 rounded-2xl bg-primary text-base font-black text-primary-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_14px_26px_-14px_rgba(42,33,27,0.55)] hover:bg-primary/92"
                 size="lg"
               >
                 <Hourglass className="h-6 w-6" /> استكمل المحاولة الجارية
@@ -176,7 +176,7 @@ export function ExamDetailsView({ examId }: { examId: string }) {
             <div className="space-y-2">
               <Button
                 onClick={startExam}
-                className="btn-liquid h-14 w-full gap-2 rounded-2xl text-lg font-black text-white shadow-lg"
+                className="h-14 w-full gap-2 rounded-2xl bg-primary text-base font-black text-primary-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_14px_26px_-14px_rgba(42,33,27,0.55)] hover:bg-primary/92"
                 size="lg"
               >
                 <PlayCircle className="h-6 w-6" /> ابدأ الامتحان
@@ -198,7 +198,7 @@ export function ExamDetailsView({ examId }: { examId: string }) {
 
       {/* محاولاتي */}
       {attempts.length > 0 && (
-        <Card className="liquid-card-soft relative border-0">
+        <Card className="card-pro relative">
           <CardContent className="p-4 sm:p-5">
             <h2 className="mb-3 font-black">محاولاتي في الامتحان ده</h2>
             <div className="space-y-2.5">

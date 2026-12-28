@@ -37,12 +37,12 @@ import { Button } from "@/components/ui/button";
 function Splash() {
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4">
-      <div className="animate-float-slow">
-        <Logo size={72} />
+      <div className="td-float-slow">
+        <Logo size={64} />
       </div>
-      <div className="flex items-center gap-2 text-muted-foreground">
-        <Loader2 className="h-5 w-5 animate-spin" />
-        <span className="font-bold">ثواني بنجهّز حاجاتك…</span>
+      <div className="flex items-center gap-2 text-[13px] font-bold text-muted-foreground">
+        <Loader2 className="h-4 w-4 animate-spin text-primary" />
+        <span>ثواني بنجهّز حاجاتك…</span>
       </div>
     </div>
   );
@@ -51,13 +51,15 @@ function Splash() {
 function NotFound() {
   const { navigate } = useRouter();
   return (
-    <div className="animate-pop flex min-h-[50vh] flex-col items-center justify-center gap-4 text-center">
-      <Ghost className="animate-bob h-14 w-14 text-primary" />
+    <div className="td-in flex min-h-[50vh] flex-col items-center justify-center gap-4 text-center">
+      <span className="icon-tile h-14 w-14 rounded-2xl">
+        <Ghost style={{ width: 24, height: 24 }} />
+      </span>
       <div>
-        <h1 className="text-2xl font-black">الصفحة دي مش موجودة</h1>
-        <p className="mt-1 text-muted-foreground">يمكن الرابط قديم أو فيه غلطة مطبعية</p>
+        <h1 className="font-display-ar text-[24px] font-black">الصفحة دي مش موجودة</h1>
+        <p className="mt-1 text-sm text-muted-foreground">يمكن الرابط قديم أو فيه غلطة مطبعية</p>
       </div>
-      <Button onClick={() => navigate("/")} className="rounded-xl font-bold">
+      <Button onClick={() => navigate("/")} className="h-11 rounded-2xl bg-primary px-5 font-bold text-primary-foreground hover:bg-primary/92">
         ارجع للرئيسية
       </Button>
     </div>

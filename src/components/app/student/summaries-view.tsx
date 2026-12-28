@@ -77,7 +77,7 @@ export function SummariesView() {
         subtitle="ملخصات PDF — اقرا من التطبيق أو حمّل على طول"
         aside={
           !isLoading && !error ? (
-            <span className="rounded-lg bg-primary/10 px-2.5 py-1 text-xs font-bold text-primary">
+            <span className="rounded-full border border-border bg-card px-3 py-1 text-[11.5px] font-bold text-muted-foreground">
               {arabicCount((summaries ?? []).length, { one: "ملخص", two: "ملخص", few: "ملخصات" })}
             </span>
           ) : undefined
@@ -123,10 +123,10 @@ export function SummariesView() {
               {subjectSummaries.map((summary, i) => (
                 <Reveal3D key={summary.id} delay={Math.min(i * 70, 280)} className="h-full">
                   <Tilt3D className="h-full rounded-[24px]" max={7}>
-                  <Card className="card-3d shine h-full border-0 shadow-none">
+                  <Card className="card-pro h-full">
                     <CardContent className="flex h-full flex-col gap-3 p-4 sm:p-5">
                       <div className="space-y-1">
-                        <h3 className="font-black leading-snug">{summary.title}</h3>
+                        <h3 className="font-display-ar text-[17px] font-black leading-snug text-ink-strong">{summary.title}</h3>
                         {summary.description && (
                           <p className="line-clamp-2 text-sm text-muted-foreground">{summary.description}</p>
                         )}

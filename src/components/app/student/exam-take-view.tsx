@@ -309,7 +309,7 @@ export function ExamTakeView({ examId }: { examId: string }) {
   return (
     <div className="flex min-h-dvh flex-col bg-background" dir="rtl">
       {/* الهيدر */}
-      <header className="sticky top-0 z-30 border-b border-border/70 bg-background/95 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-border/70 bg-background/88 backdrop-blur-xl">
         <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-2 px-4 py-3">
           <AlertDialog>
             <AlertDialogTrigger asChild>
@@ -369,8 +369,8 @@ export function ExamTakeView({ examId }: { examId: string }) {
               transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
               style={{ transformStyle: "preserve-3d" }}
             >
-              <Card className="liquid-card-soft relative border-0 shadow-md">
-                <CardContent className="space-y-5 p-5 sm:p-6">
+              <Card className="card-pro relative">
+                <CardContent className="space-y-5 p-5 sm:p-7">
                   <div className="text-center">
                     <h2 className="text-xl font-black">مراجعة قبل التسليم</h2>
                     <p className="mt-1 text-sm text-muted-foreground">
@@ -414,7 +414,7 @@ export function ExamTakeView({ examId }: { examId: string }) {
 
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
-                      <Button className="btn-liquid h-13 w-full gap-2 rounded-2xl py-3.5 text-lg font-black text-white shadow-lg" size="lg">
+                      <Button className="h-13 w-full gap-2 rounded-2xl bg-primary py-3.5 text-base font-black text-primary-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_14px_26px_-14px_rgba(42,33,27,0.55)] hover:bg-primary/92" size="lg">
                         <Send className="h-5 w-5" /> سلّم الامتحان نهائيًا
                       </Button>
                     </AlertDialogTrigger>
@@ -448,8 +448,8 @@ export function ExamTakeView({ examId }: { examId: string }) {
                 transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
                 style={{ transformStyle: "preserve-3d" }}
               >
-                <Card className="liquid-card-soft relative border-0 shadow-md">
-                  <CardContent className="space-y-5 p-5 sm:p-6">
+                <Card className="card-pro relative">
+                  <CardContent className="space-y-5 p-5 sm:p-7">
                     {/* رأس السؤال */}
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary font-black text-primary-foreground">
@@ -465,7 +465,7 @@ export function ExamTakeView({ examId }: { examId: string }) {
                     </div>
 
                     {/* نص السؤال */}
-                    <h2 className="text-lg font-black leading-loose sm:text-xl">{q.text}</h2>
+                    <h2 className="font-display-ar text-[19px] font-black leading-loose sm:text-[21px]">{q.text}</h2>
 
                     {/* صورة السؤال (اختيارية) */}
                     {q.imageUrl && (
@@ -486,12 +486,12 @@ export function ExamTakeView({ examId }: { examId: string }) {
                             <button
                               key={i}
                               onClick={() => selectChoice(q, i)}
-                              className={`flex w-full items-center gap-3 rounded-2xl border-2 p-3.5 text-start text-base font-bold transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.985] ${
+                              className={`flex w-full items-center gap-3 rounded-2xl border p-4 text-start text-base font-bold transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.99] ${
                                 q.type === "TRUE_FALSE" ? "justify-center py-5 text-lg" : ""
                               } ${
                                 selected
-                                  ? "border-primary bg-primary/10 text-primary shadow-[0_4px_0_rgba(180,118,42,0.5),0_16px_24px_-16px_rgba(42,33,27,0.5)]"
-                                  : "border-border/70 bg-card shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_3px_0_rgba(139,115,85,0.22),0_12px_20px_-16px_rgba(42,33,27,0.4)] hover:border-primary/40 hover:bg-muted/40 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_3px_0_rgba(0,0,0,0.45)]"
+                                  ? "border-primary bg-primary/[0.07] text-primary shadow-[0_0_0_3px_color-mix(in_srgb,var(--primary)_12%,transparent)]"
+                                  : "border-border bg-card hover:border-primary/40 hover:bg-muted/40"
                               }`}
                               aria-pressed={selected}
                             >
@@ -535,7 +535,7 @@ export function ExamTakeView({ examId }: { examId: string }) {
       </main>
 
       {/* الفوتر: التنقل */}
-      <footer className="fixed inset-x-0 bottom-0 z-30 border-t border-border/70 bg-background/95 backdrop-blur-md">
+      <footer className="fixed inset-x-0 bottom-0 z-30 border-t border-border/70 bg-background/88 backdrop-blur-xl">
         <div className="mx-auto flex w-full max-w-3xl items-center gap-2.5 p-3 pb-safe">
           <Button
             variant="outline"
