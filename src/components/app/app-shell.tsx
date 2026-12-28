@@ -8,6 +8,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTheme } from "next-themes";
 import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
 import { EASE_SOFT, PageFade } from "@/components/app/motion";
+import { SceneBackdrop } from "@/components/app/three-d";
 import {
   Home,
   FileQuestion,
@@ -51,10 +52,12 @@ const LOGO_SRC = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/brand/mark.png?v=1`
 export function Logo({ size = 40 }: { size?: number }) {
   return (
     <span
-      className="relative inline-flex shrink-0 items-center justify-center transition-transform duration-300 hover:scale-105 hover:-rotate-2"
+      className="group relative inline-flex shrink-0 items-center justify-center [perspective:300px]"
       style={{ width: size, height: size }}
       aria-hidden
     >
+      {/* هالة ذهبية تحت الشعار */}
+      <span className="pointer-events-none absolute inset-0 rounded-full bg-[#EBC68C]/0 blur-md transition-colors duration-500 group-hover:bg-[#EBC68C]/45" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={LOGO_SRC}
@@ -62,7 +65,7 @@ export function Logo({ size = 40 }: { size?: number }) {
         width={size}
         height={size}
         draggable={false}
-        className="h-full w-full select-none object-contain"
+        className="relative h-full w-full select-none object-contain drop-shadow-[0_6px_10px_rgba(42,33,27,0.28)] transition-transform duration-500 [transform-style:preserve-3d] group-hover:[transform:rotateY(28deg)_rotateX(-12deg)_scale(1.1)_translateZ(8px)]"
       />
     </span>
   );
@@ -130,13 +133,19 @@ function Header() {
 
   return (
     <header
-      className={`sticky top-0 z-40 w-full border-b bg-background/85 backdrop-blur-xl transition-shadow duration-300 ${
-        scrolled ? "border-border/80 shadow-[0_12px_32px_-26px_rgba(42,33,27,0.6)]" : "border-border/60"
+      className={`sticky top-0 z-40 w-full border-b bg-background/72 backdrop-blur-2xl transition-[box-shadow,background-color,border-color] duration-500 ${
+        scrolled
+          ? "border-border/80 bg-background/88 shadow-[0_18px_40px_-28px_rgba(42,33,27,0.65),0_1px_0_rgba(255,255,255,0.5)_inset] dark:shadow-[0_18px_40px_-24px_rgba(0,0,0,0.9),0_1px_0_rgba(255,255,255,0.05)_inset]"
+          : "border-border/50"
       }`}
     >
       <span
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-l from-transparent via-warning/25 to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-l from-transparent via-warning/35 to-transparent"
+      />
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-24 bg-gradient-to-b from-[#EBC68C]/10 to-transparent"
       />
       <motion.span
         aria-hidden
@@ -177,7 +186,7 @@ function Header() {
                 {active && (
                   <motion.span
                     layoutId="nav-pill"
-                    className="absolute inset-0 rounded-xl bg-primary shadow-sm ring-1 ring-inset ring-white/10"
+                    className="absolute inset-0 rounded-xl bg-gradient-to-b from-primary to-[color-mix(in_srgb,var(--primary)_82%,#000)] shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_3px_0_color-mix(in_srgb,var(--primary)_55%,#000),0_10px_18px_-8px_rgba(42,33,27,0.55)] ring-1 ring-inset ring-white/15"
                     transition={{ type: "spring", stiffness: 420, damping: 34 }}
                   />
                 )}
@@ -343,12 +352,17 @@ function Header() {
 
 function Footer() {
   return (
-    <footer className="mt-auto hidden border-t border-border/70 bg-card/60 md:block">
+    <footer className="relative mt-auto hidden border-t border-border/70 bg-card/60 backdrop-blur-xl md:block">
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-l from-transparent via-[#B4762A]/45 to-transparent"
+      />
       <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-3 px-6 py-6 text-sm text-muted-foreground sm:flex-row">
         <div className="flex items-center gap-2.5">
-          <Logo size={32} />
+          <Logo size={34} />
           <div className="leading-tight">
             <p className="font-extrabold text-foreground">{APP_NAME}</p>
+            <p className="text-[11px] text-muted-foreground">امتحانات • محاضرات • ملخصات</p>
           </div>
         </div>
         <p className="flex items-center gap-1.5 text-xs">
@@ -532,6 +546,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-screen flex-col">
+      <SceneBackdrop />
       <Header />
       <main className="mx-auto w-full max-w-[1200px] flex-1 overflow-x-clip px-4 pb-28 pt-4 sm:px-6 md:pt-8 lg:pb-14">
         <PageFade routeKey={route.path} direction={direction}>

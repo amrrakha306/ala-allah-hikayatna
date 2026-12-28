@@ -34,6 +34,7 @@ import { QuestionTypeBadge } from "@/components/app/shared/question-meta";
 import { AttemptStatusBadge, formatArabicDate, percentageColor } from "@/components/app/shared/format";
 import { scoreFeedback } from "@/lib/grading";
 import { CountUp } from "@/components/app/motion";
+import { Ring3D, OrbitDots } from "@/components/app/three-d";
 import type { QuestionTypeClient } from "@/lib/types";
 
 interface ResultData {
@@ -173,10 +174,19 @@ export function ResultView({ attemptId }: { attemptId: string }) {
       </Breadcrumb>
 
       {/* بطاقة النتيجة */}
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
+      <motion.div
+        initial={{ opacity: 0, y: 30, z: -80, rotateX: 12, scale: 0.95 }}
+        animate={{ opacity: 1, y: 0, z: 0, rotateX: 0, scale: 1 }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        style={{ transformPerspective: 1100, transformStyle: "preserve-3d" }}
+      >
         <Card className="liquid-card-soft border-0 shadow-lg">
           <div className="hero-warm flex flex-col items-center gap-4 rounded-[26px] p-6 text-center sm:p-8">
             <div className="relative flex items-center justify-center">
+              <span aria-hidden className="pointer-events-none absolute -inset-8">
+                <Ring3D className="absolute inset-0 h-full w-full opacity-40 [animation-duration:16s]" />
+                <OrbitDots />
+              </span>
               <ScoreRing percentage={pct} />
               <div className="absolute flex flex-col items-center">
                 <span dir="ltr" className={`text-3xl font-black tabular-nums ${percentageColor(pct)}`}>
@@ -238,11 +248,12 @@ export function ResultView({ attemptId }: { attemptId: string }) {
           return (
             <motion.div
               key={q.id}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3, delay: Math.min(i * 0.05, 0.4) }}
+              initial={{ opacity: 0, y: 22, rotateX: 14, z: -40 }}
+              animate={{ opacity: 1, y: 0, rotateX: 0, z: 0 }}
+              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1], delay: Math.min(i * 0.06, 0.4) }}
+              style={{ transformPerspective: 900 }}
             >
-              <Card className={`border-2 ${q.isCorrect ? "border-emerald-500/30" : "border-destructive/25"}`}>
+              <Card className={`td-lift border-2 ${q.isCorrect ? "border-emerald-500/30" : "border-destructive/25"}`}>
                 <CardContent className="space-y-3 p-4 sm:p-5">
                   {/* رأس السؤال */}
                   <div className="flex flex-wrap items-center gap-2">

@@ -1,0 +1,775 @@
+/* ═══════════════════════════════════════════════════════
+   نظام 3D والموشن جرافيك — طبقة مشتركة لكل الموقع
+   (مسافات العمق، الكروت، الأشكال، المسرح، الشريط المتحرك)
+   ═══════════════════════════════════════════════════════ */
+
+:root {
+  --td-gold: #ebc68c;
+  --td-gold-2: #d9a35e;
+  --td-orange: #b4762a;
+  --td-brown: #8b7355;
+}
+
+/* ─── مسرح 3D ─────────────────────────────────────────── */
+.stage {
+  perspective: 1400px;
+  perspective-origin: 50% 40%;
+}
+.stage-near {
+  perspective: 900px;
+  perspective-origin: 50% 50%;
+}
+.layer-3d {
+  transform-style: preserve-3d;
+}
+.dz-1 {
+  transform: translateZ(16px);
+}
+.dz-2 {
+  transform: translateZ(32px);
+}
+.dz-3 {
+  transform: translateZ(52px);
+}
+.dz-4 {
+  transform: translateZ(78px);
+}
+
+/* ─── كارت بيميل مع الماوس ───────────────────────────── */
+.tilt3d {
+  position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.tilt3d-glare {
+  opacity: 0;
+  transition: opacity 280ms ease;
+  border-radius: inherit;
+  mix-blend-mode: soft-light;
+}
+@media (hover: hover) {
+  .tilt3d:hover > .tilt3d-glare {
+    opacity: 1;
+  }
+}
+
+/* ─── سطح زجاجي / كارت 3D ────────────────────────────── */
+.glass-3d {
+  background: linear-gradient(158deg, rgba(255, 253, 249, 0.88), rgba(250, 243, 232, 0.68));
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 2px 4px rgba(42, 33, 27, 0.05),
+    0 18px 40px -22px rgba(42, 33, 27, 0.42);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+.dark .glass-3d {
+  background: linear-gradient(158deg, rgba(43, 35, 27, 0.86), rgba(27, 21, 16, 0.72));
+  border-color: rgba(235, 198, 140, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 2px 4px rgba(0, 0, 0, 0.45),
+    0 18px 40px -20px rgba(0, 0, 0, 0.75);
+}
+
+.card-3d {
+  position: relative;
+  border-radius: 24px;
+  background: linear-gradient(158deg, #fffdf9 0%, #fbf5ec 52%, #f5ebdc 100%);
+  border: 1px solid rgba(139, 115, 85, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 2px 4px rgba(42, 33, 27, 0.05),
+    0 14px 26px -16px rgba(42, 33, 27, 0.3),
+    0 36px 64px -40px rgba(42, 33, 27, 0.5);
+  transition:
+    box-shadow 0.4s var(--ease-soft),
+    border-color 0.4s var(--ease-soft);
+}
+.dark .card-3d {
+  background: linear-gradient(158deg, #2b231c 0%, #221b15 52%, #1b1510 100%);
+  border-color: rgba(235, 198, 140, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 2px 4px rgba(0, 0, 0, 0.45),
+    0 16px 30px -16px rgba(0, 0, 0, 0.7),
+    0 42px 72px -44px rgba(0, 0, 0, 0.95);
+}
+@media (hover: hover) {
+  .card-3d:hover {
+    border-color: rgba(180, 118, 42, 0.4);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      0 3px 6px rgba(42, 33, 27, 0.06),
+      0 22px 36px -18px rgba(42, 33, 27, 0.36),
+      0 46px 80px -42px rgba(42, 33, 27, 0.55);
+  }
+  .dark .card-3d:hover {
+    border-color: rgba(235, 198, 140, 0.32);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      0 3px 6px rgba(0, 0, 0, 0.5),
+      0 24px 40px -18px rgba(0, 0, 0, 0.75),
+      0 50px 84px -44px rgba(0, 0, 0, 1);
+  }
+}
+
+/* ─── لمعان يلفّ على حدود الكارت ──────────────────────── */
+@property --td-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+.card-3d-ring::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--td-angle),
+    transparent 0 55%,
+    rgba(235, 198, 140, 0.85) 72%,
+    rgba(180, 118, 42, 0.65) 80%,
+    transparent 92%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: td-angle-spin 8s linear infinite;
+  pointer-events: none;
+}
+@keyframes td-angle-spin {
+  to {
+    --td-angle: 360deg;
+  }
+}
+
+/* ─── مسرح الهيرو ─────────────────────────────────────── */
+.hero-3d {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #f7f2ea;
+  background:
+    radial-gradient(120% 92% at 86% -18%, rgba(235, 198, 140, 0.36), transparent 58%),
+    radial-gradient(92% 92% at 4% 112%, rgba(180, 118, 42, 0.38), transparent 62%),
+    linear-gradient(155deg, #3c2d20 0%, #271d16 44%, #150f0b 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 214, 0.16),
+    0 40px 90px -50px rgba(26, 20, 17, 0.95),
+    0 80px 120px -80px rgba(180, 118, 42, 0.4);
+}
+.hero-3d::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(58% 42% at 50% -8%, rgba(247, 242, 234, 0.16), transparent 74%),
+    radial-gradient(120% 100% at 50% 50%, transparent 55%, rgba(10, 7, 5, 0.55) 100%);
+}
+
+/* أرضية شبكة 3D — بتتحرك ناحية المشاهد */
+.stage-floor {
+  position: absolute;
+  inset: auto -25% -32% -25%;
+  height: 78%;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(235, 198, 140, 0.22) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(235, 198, 140, 0.22) 1px, transparent 1px);
+  background-size: 72px 72px;
+  transform: perspective(560px) rotateX(64deg);
+  transform-origin: 50% 100%;
+  -webkit-mask-image: radial-gradient(68% 92% at 50% 78%, #000 0%, transparent 80%);
+  mask-image: radial-gradient(68% 92% at 50% 78%, #000 0%, transparent 80%);
+  opacity: 0.75;
+  animation: td-floor 10s linear infinite;
+}
+@keyframes td-floor {
+  to {
+    background-position:
+      0 72px,
+      0 0;
+  }
+}
+
+/* ─── أشكال 3D مزخرفة ─────────────────────────────────── */
+.shape-cube {
+  --cube: 64px;
+  position: relative;
+  display: block;
+  width: var(--cube);
+  height: var(--cube);
+  transform-style: preserve-3d;
+  animation: td-cube 16s linear infinite;
+}
+.cube-face {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background: linear-gradient(140deg, rgba(235, 198, 140, 0.55), rgba(180, 118, 42, 0.22));
+  border: 1px solid rgba(250, 240, 224, 0.5);
+  box-shadow: inset 0 0 26px rgba(235, 198, 140, 0.28);
+}
+.cube-front {
+  transform: translateZ(calc(var(--cube) / 2));
+}
+.cube-back {
+  transform: rotateY(180deg) translateZ(calc(var(--cube) / 2));
+}
+.cube-right {
+  transform: rotateY(90deg) translateZ(calc(var(--cube) / 2));
+}
+.cube-left {
+  transform: rotateY(-90deg) translateZ(calc(var(--cube) / 2));
+}
+.cube-top {
+  transform: rotateX(90deg) translateZ(calc(var(--cube) / 2));
+}
+.cube-bottom {
+  transform: rotateX(-90deg) translateZ(calc(var(--cube) / 2));
+}
+@keyframes td-cube {
+  from {
+    transform: rotateX(-22deg) rotateY(0deg);
+  }
+  to {
+    transform: rotateX(-22deg) rotateY(360deg);
+  }
+}
+
+.shape-ring {
+  display: block;
+  border-radius: 50%;
+  border: 2px solid rgba(235, 198, 140, 0.55);
+  box-shadow:
+    0 0 28px rgba(235, 198, 140, 0.35),
+    inset 0 0 24px rgba(235, 198, 140, 0.25);
+  animation: td-ring 12s linear infinite;
+}
+@keyframes td-ring {
+  from {
+    transform: rotateX(68deg) rotateZ(0deg);
+  }
+  to {
+    transform: rotateX(68deg) rotateZ(360deg);
+  }
+}
+
+.shape-orb {
+  display: block;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #fff4dc 0%, #ebc68c 24%, #b4762a 60%, #4a2f16 100%);
+  box-shadow:
+    inset -10px -14px 24px rgba(20, 12, 6, 0.55),
+    0 18px 34px -12px rgba(0, 0, 0, 0.6),
+    0 0 44px rgba(235, 198, 140, 0.35);
+  animation: td-bob 6s ease-in-out infinite;
+}
+
+.shape-capsule {
+  display: block;
+  border-radius: 999px;
+  background: linear-gradient(140deg, rgba(235, 198, 140, 0.7), rgba(180, 118, 42, 0.2));
+  border: 1px solid rgba(250, 240, 224, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 16px 30px -14px rgba(0, 0, 0, 0.6);
+  animation: td-bob 7s ease-in-out infinite;
+}
+
+/* مدارات حوالين العنصر البطل */
+.orbit {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: td-orbit 20s linear infinite;
+}
+.orbit-rev {
+  animation-direction: reverse;
+  animation-duration: 28s;
+}
+.orbit-dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px;
+  border-radius: 50%;
+  background: #ebc68c;
+  box-shadow: 0 0 16px rgba(235, 198, 140, 0.9);
+  transform: rotate(var(--a, 0deg)) translateX(var(--r, 130px));
+}
+@keyframes td-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ─── إطار صورة المجموعة (القطة) 3D ───────────────────── */
+.mascot-frame {
+  position: relative;
+  transform-style: preserve-3d;
+  animation: td-mascot 9s ease-in-out infinite;
+  will-change: transform;
+}
+@keyframes td-mascot {
+  0%,
+  100% {
+    transform: rotateX(7deg) rotateY(-11deg) rotateZ(-2deg) translateY(0);
+  }
+  50% {
+    transform: rotateX(-5deg) rotateY(9deg) rotateZ(2deg) translateY(-16px);
+  }
+}
+.mascot-shine {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(112deg, transparent 30%, rgba(255, 255, 255, 0.35) 48%, transparent 64%);
+  background-size: 260% 100%;
+  animation: td-sheen 5.5s var(--ease-soft) infinite;
+}
+@keyframes td-sheen {
+  0% {
+    background-position: 180% 0;
+  }
+  55%,
+  100% {
+    background-position: -80% 0;
+  }
+}
+
+/* شرائح طايرة فوق المشهد */
+.chip-3d {
+  position: absolute;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  border-radius: 999px;
+  border: 1px solid rgba(235, 198, 140, 0.45);
+  background: linear-gradient(160deg, rgba(46, 35, 26, 0.9), rgba(24, 18, 13, 0.82));
+  padding: 7px 12px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #fbf3e4;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 214, 0.2),
+    0 14px 28px -12px rgba(0, 0, 0, 0.8),
+    0 0 24px rgba(235, 198, 140, 0.14);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  animation: td-chip 6s ease-in-out infinite;
+}
+@keyframes td-chip {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 56px) rotate(-1.5deg);
+  }
+  50% {
+    transform: translate3d(0, -10px, 56px) rotate(1.5deg);
+  }
+}
+
+/* ─── نص بارز 3D ──────────────────────────────────────── */
+.text-extrude {
+  text-shadow:
+    0 1px 0 rgba(235, 198, 140, 0.6),
+    0 2px 0 rgba(180, 118, 42, 0.55),
+    0 3px 0 rgba(130, 86, 40, 0.5),
+    0 4px 0 rgba(90, 58, 26, 0.45),
+    0 8px 18px rgba(0, 0, 0, 0.5),
+    0 22px 46px rgba(0, 0, 0, 0.45);
+}
+.text-emboss {
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.7),
+    0 -1px 0 rgba(42, 33, 27, 0.16),
+    0 10px 24px rgba(42, 33, 27, 0.14);
+}
+.dark .text-emboss {
+  text-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.6),
+    0 -1px 0 rgba(255, 240, 214, 0.1),
+    0 12px 28px rgba(0, 0, 0, 0.5);
+}
+
+/* ─── أزرار 3D ────────────────────────────────────────── */
+.btn-3d-gold {
+  position: relative;
+  background: linear-gradient(180deg, #ffeccb 0%, #eec07c 52%, #dfa553 100%);
+  color: #2a1c0e;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    inset 0 -2px 0 rgba(143, 95, 40, 0.35),
+    0 5px 0 #8f5f28,
+    0 16px 30px -10px rgba(0, 0, 0, 0.7),
+    0 0 34px rgba(235, 198, 140, 0.22);
+  transition:
+    transform 0.16s var(--ease-soft),
+    box-shadow 0.16s var(--ease-soft),
+    filter 0.2s ease;
+}
+.btn-3d-gold:hover {
+  filter: brightness(1.05);
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    inset 0 -2px 0 rgba(143, 95, 40, 0.35),
+    0 7px 0 #8f5f28,
+    0 20px 34px -10px rgba(0, 0, 0, 0.72),
+    0 0 44px rgba(235, 198, 140, 0.3);
+}
+.btn-3d-gold:active {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 2px 0 #8f5f28,
+    0 8px 14px -8px rgba(0, 0, 0, 0.6);
+}
+
+.btn-3d-ghost {
+  border: 1px solid rgba(247, 242, 234, 0.28);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.04));
+  color: #f7f2ea;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 4px 0 rgba(0, 0, 0, 0.35),
+    0 14px 26px -14px rgba(0, 0, 0, 0.7);
+  transition:
+    transform 0.16s var(--ease-soft),
+    box-shadow 0.16s var(--ease-soft),
+    background-color 0.2s ease;
+}
+.btn-3d-ghost:hover {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.07));
+  color: #fff;
+  transform: translateY(-2px);
+}
+.btn-3d-ghost:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 1px 0 rgba(0, 0, 0, 0.35);
+}
+
+/* ─── شريط متحرك (Marquee) ────────────────────────────── */
+.marquee-mask {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  align-items: center;
+  gap: 12px;
+  animation: td-marquee 32s linear infinite;
+  will-change: transform;
+}
+.marquee-mask:hover .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes td-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-33.3333%, 0, 0);
+  }
+}
+.marquee-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--primary) 22%, transparent);
+  background: linear-gradient(160deg, #fffdf9, #f6ecdc);
+  padding: 9px 16px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 10px 20px -14px rgba(42, 33, 27, 0.45);
+}
+.dark .marquee-chip {
+  background: linear-gradient(160deg, #2c241d, #201a14);
+  color: #ece4d6;
+  border-color: rgba(235, 198, 140, 0.2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 10px 20px -12px rgba(0, 0, 0, 0.7);
+}
+.marquee-band {
+  position: relative;
+  border-radius: 24px;
+  border: 1px solid var(--border);
+  background:
+    radial-gradient(60% 120% at 15% 0%, rgba(235, 198, 140, 0.16), transparent 70%),
+    linear-gradient(160deg, var(--card), color-mix(in srgb, var(--card) 82%, var(--muted)));
+  padding: 14px 0;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 24px 50px -34px rgba(42, 33, 27, 0.45);
+}
+.dark .marquee-band {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 26px 54px -34px rgba(0, 0, 0, 0.9);
+}
+
+/* ─── خلفية الموقع المتحركة ───────────────────────────── */
+.backdrop-floor {
+  position: absolute;
+  left: -25%;
+  right: -25%;
+  bottom: -14%;
+  height: 56vh;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--foreground) 16%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--foreground) 16%, transparent) 1px, transparent 1px);
+  background-size: 68px 68px;
+  transform: perspective(560px) rotateX(64deg);
+  transform-origin: 50% 100%;
+  -webkit-mask-image: radial-gradient(66% 88% at 50% 72%, #000 0%, transparent 78%);
+  mask-image: radial-gradient(66% 88% at 50% 72%, #000 0%, transparent 78%);
+  opacity: 0.42;
+  animation: td-floor 16s linear infinite;
+}
+.backdrop-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.55;
+  animation: td-drift 22s ease-in-out infinite alternate;
+}
+@keyframes td-drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(4vw, -3vh, 0) scale(1.12);
+  }
+  100% {
+    transform: translate3d(-3vw, 2vh, 0) scale(0.94);
+  }
+}
+
+/* ─── صندوق أيقونة 3D ─────────────────────────────────── */
+.icon-3d {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 18px;
+  background: linear-gradient(158deg, #fffdf9 0%, #f4e7d2 100%);
+  border: 1px solid rgba(180, 118, 42, 0.28);
+  color: var(--primary);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 3px 0 rgba(139, 115, 85, 0.35),
+    0 14px 24px -12px rgba(42, 33, 27, 0.45);
+  transform-style: preserve-3d;
+  transition:
+    transform 0.3s var(--ease-soft),
+    box-shadow 0.3s var(--ease-soft);
+}
+.dark .icon-3d {
+  background: linear-gradient(158deg, #3a2f25 0%, #251d16 100%);
+  border-color: rgba(235, 198, 140, 0.28);
+  color: var(--gold);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    0 3px 0 rgba(0, 0, 0, 0.5),
+    0 14px 24px -12px rgba(0, 0, 0, 0.75);
+}
+.icon-3d-gold {
+  background: linear-gradient(158deg, #ffeccb 0%, #e2ae63 100%);
+  border-color: rgba(255, 240, 214, 0.65);
+  color: #3a2510;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 3px 0 #8f5f28,
+    0 14px 26px -12px rgba(0, 0, 0, 0.55);
+}
+.dark .icon-3d-gold {
+  background: linear-gradient(158deg, #ffeccb 0%, #dfa553 100%);
+  color: #3a2510;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 3px 0 #8f5f28,
+    0 14px 26px -12px rgba(0, 0, 0, 0.7);
+}
+
+/* ─── طفو مستمر ───────────────────────────────────────── */
+@keyframes td-bob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translate3d(0, -12px, 0) rotate(1.5deg);
+  }
+}
+.td-float {
+  animation: td-bob 7s ease-in-out infinite;
+}
+.td-float-slow {
+  animation: td-bob 11s ease-in-out infinite;
+}
+
+/* ─── دخول من عمق المشهد (بدون JS — يشتغل مع أول رسم) ── */
+@keyframes td-view-in {
+  from {
+    opacity: 0;
+    transform: perspective(900px) translateY(28px) rotateX(12deg) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(900px) translateY(0) rotateX(0deg) scale(1);
+  }
+}
+.td-in {
+  animation: td-view-in 0.85s var(--ease-soft) both;
+}
+.td-in-1 {
+  animation-delay: 70ms;
+}
+.td-in-2 {
+  animation-delay: 150ms;
+}
+.td-in-3 {
+  animation-delay: 230ms;
+}
+.td-in-4 {
+  animation-delay: 310ms;
+}
+.td-in-5 {
+  animation-delay: 400ms;
+}
+.td-in-6 {
+  animation-delay: 500ms;
+}
+
+/* ─── دخول ثلاثي الأبعاد ──────────────────────────────── */
+.td-reveal {
+  transform: perspective(1000px) translateY(26px) rotateX(10deg);
+  opacity: 0;
+  transition:
+    transform 0.7s var(--ease-soft),
+    opacity 0.6s var(--ease-soft);
+  will-change: transform, opacity;
+}
+.td-reveal.is-in {
+  transform: perspective(1000px) translateY(0) rotateX(0deg);
+  opacity: 1;
+}
+
+/* ─── شريط تقدّم التمرير ──────────────────────────────── */
+.scroll-cue {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: rgba(247, 242, 234, 0.7);
+  font-size: 11px;
+  font-weight: 700;
+}
+.scroll-cue span:first-child {
+  width: 22px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(247, 242, 234, 0.4);
+  position: relative;
+}
+.scroll-cue span:first-child::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 7px;
+  width: 4px;
+  height: 8px;
+  margin-left: -2px;
+  border-radius: 999px;
+  background: #ebc68c;
+  animation: td-scroll 1.9s ease-in-out infinite;
+}
+@keyframes td-scroll {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+}
+
+/* ─── لمعة على الجداول/البطاقات عند الهوفر ────────────── */
+.td-lift {
+  transition:
+    transform 0.35s var(--ease-soft),
+    box-shadow 0.35s var(--ease-soft);
+  will-change: transform;
+}
+@media (hover: hover) {
+  .td-lift:hover {
+    transform: translateY(-5px);
+  }
+}
+
+/* ─── احترام تقليل الحركة ─────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .hero-3d .stage-floor,
+  .stage-floor,
+  .backdrop-floor,
+  .backdrop-orb,
+  .shape-cube,
+  .shape-ring,
+  .shape-orb,
+  .shape-capsule,
+  .orbit,
+  .mascot-frame,
+  .mascot-shine,
+  .chip-3d,
+  .marquee-track,
+  .td-reveal,
+  .td-in,
+  .td-float,
+  .td-float-slow,
+  .card-3d-ring::before {
+    animation: none !important;
+    transition: none !important;
+  }
+  .td-in {
+    opacity: 1;
+    transform: none;
+  }
+  .td-reveal {
+    transform: none;
+    opacity: 1;
+  }
+  .btn-3d-gold:hover,
+  .btn-3d-ghost:hover,
+  .td-lift:hover {
+    transform: none;
+  }
+}

@@ -221,17 +221,27 @@ export function PageFade({
   }, []);
   if (!ok) return <>{children}</>;
   return (
-    <AnimatePresence mode="wait" initial={false}>
-      <motion.div
-        key={routeKey}
-        initial={firstPaint ? false : { opacity: 0, x: direction * 34, scale: 0.992 }}
-        animate={{ opacity: 1, x: 0, scale: 1 }}
-        exit={{ opacity: 0, x: direction * -22, scale: 0.994, transition: { duration: 0.18, ease: EASE_SOFT } }}
-        transition={{ duration: 0.34, ease: EASE_SOFT }}
-        style={{ willChange: "transform, opacity" }}
-      >
-        {children}
-      </motion.div>
-    </AnimatePresence>
+    <div style={{ perspective: 1600 }}>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={routeKey}
+          initial={firstPaint ? false : { opacity: 0, x: direction * 46, y: 18, z: -90, rotateY: direction * 7, scale: 0.975 }}
+          animate={{ opacity: 1, x: 0, y: 0, z: 0, rotateY: 0, scale: 1 }}
+          exit={{
+            opacity: 0,
+            x: direction * -34,
+            y: -12,
+            z: -70,
+            rotateY: direction * -6,
+            scale: 0.98,
+            transition: { duration: 0.2, ease: EASE_SOFT },
+          }}
+          transition={{ duration: 0.42, ease: EASE_SOFT }}
+          style={{ transformStyle: "preserve-3d", willChange: "transform, opacity" }}
+        >
+          {children}
+        </motion.div>
+      </AnimatePresence>
+    </div>
   );
 }

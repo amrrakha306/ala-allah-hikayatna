@@ -358,15 +358,16 @@ export function ExamTakeView({ examId }: { examId: string }) {
       </header>
 
       {/* المحتوى */}
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-5 pb-40">
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 pb-40" style={{ perspective: 1500 }}>
         <AnimatePresence mode="wait">
           {reviewMode ? (
             <motion.div
               key="review"
-              initial={{ opacity: 0, x: -24 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 24 }}
-              transition={{ duration: 0.25 }}
+              initial={{ opacity: 0, x: -44, z: -90, rotateY: -14, scale: 0.97 }}
+              animate={{ opacity: 1, x: 0, z: 0, rotateY: 0, scale: 1 }}
+              exit={{ opacity: 0, x: 36, z: -70, rotateY: 12, scale: 0.97 }}
+              transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+              style={{ transformStyle: "preserve-3d" }}
             >
               <Card className="liquid-card-soft relative border-0 shadow-md">
                 <CardContent className="space-y-5 p-5 sm:p-6">
@@ -441,10 +442,11 @@ export function ExamTakeView({ examId }: { examId: string }) {
             q && (
               <motion.div
                 key={q.id}
-                initial={{ opacity: 0, x: -28 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: 28 }}
-                transition={{ duration: 0.22, ease: "easeOut" }}
+                initial={{ opacity: 0, x: -48, y: 12, z: -110, rotateY: -18, scale: 0.965 }}
+                animate={{ opacity: 1, x: 0, y: 0, z: 0, rotateY: 0, scale: 1 }}
+                exit={{ opacity: 0, x: 42, z: -80, rotateY: 16, scale: 0.965 }}
+                transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+                style={{ transformStyle: "preserve-3d" }}
               >
                 <Card className="liquid-card-soft relative border-0 shadow-md">
                   <CardContent className="space-y-5 p-5 sm:p-6">
@@ -484,18 +486,18 @@ export function ExamTakeView({ examId }: { examId: string }) {
                             <button
                               key={i}
                               onClick={() => selectChoice(q, i)}
-                              className={`flex w-full items-center gap-3 rounded-2xl border-2 p-3.5 text-start text-base font-bold transition-all active:scale-[0.99] ${
+                              className={`flex w-full items-center gap-3 rounded-2xl border-2 p-3.5 text-start text-base font-bold transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.985] ${
                                 q.type === "TRUE_FALSE" ? "justify-center py-5 text-lg" : ""
                               } ${
                                 selected
-                                  ? "border-primary bg-primary/10 text-primary shadow-sm"
-                                  : "border-border/70 bg-card hover:border-primary/40 hover:bg-muted/40"
+                                  ? "border-primary bg-primary/10 text-primary shadow-[0_4px_0_rgba(180,118,42,0.5),0_16px_24px_-16px_rgba(42,33,27,0.5)]"
+                                  : "border-border/70 bg-card shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_3px_0_rgba(139,115,85,0.22),0_12px_20px_-16px_rgba(42,33,27,0.4)] hover:border-primary/40 hover:bg-muted/40 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_3px_0_rgba(0,0,0,0.45)]"
                               }`}
                               aria-pressed={selected}
                             >
                               {q.type === "MCQ" && (
                                 <span
-                                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-black ${
+                                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-black shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_2px_0_rgba(0,0,0,0.25)] ${
                                     selected ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
                                   }`}
                                 >

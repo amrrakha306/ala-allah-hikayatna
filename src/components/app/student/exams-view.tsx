@@ -26,6 +26,7 @@ import { percentageColor, questionsCount } from "@/components/app/shared/format"
 import { EmptyState } from "@/components/app/shared/empty-state";
 import { PageHeading } from "@/components/app/shared/page-heading";
 import { StaggerGroup, StaggerItem } from "@/components/app/motion";
+import { Tilt3D } from "@/components/app/three-d";
 import {
   CatalogToolbar,
   filterBySearch,
@@ -161,20 +162,12 @@ export function ExamsView() {
                 const exhausted = exam.myAttemptsUsed >= exam.maxAttempts && !exam.hasActiveAttempt;
                 return (
                   <StaggerItem key={exam.id} className="h-full">
-                  <motion.div
-                    whileHover={{ y: -4 }}
-                    whileTap={{ scale: 0.995 }}
-                    transition={{ type: "spring", stiffness: 320, damping: 24 }}
-                    className="h-full"
-                  >
-                  <Card
-                    className="shine group h-full cursor-pointer border-border/70 shadow-sm"
-                    onClick={() => navigate(`/exam/${exam.id}`)}
-                  >
+                  <Tilt3D className="h-full rounded-[24px]" max={7} onClick={() => navigate(`/exam/${exam.id}`)}>
+                  <Card className="card-3d shine group h-full cursor-pointer border-0 shadow-none">
                     <CardContent className="space-y-3 p-4 sm:p-5">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0 space-y-1">
-                          <span className="inline-block rounded-lg bg-primary/10 px-2 py-0.5 text-[11px] font-bold text-primary">
+                          <span className="inline-block rounded-lg bg-[#B4762A]/12 px-2 py-0.5 text-[11px] font-black text-[#9A611F] shadow-[inset_0_1px_0_rgba(255,255,255,0.5)] dark:bg-[#EBC68C]/15 dark:text-[#EBC68C]">
                             {exam.scope === "SECTION" ? "امتحان سكشن" : "امتحان محاضرة"}
                           </span>
                           <h3 className="font-black leading-snug">{exam.title}</h3>
@@ -224,7 +217,7 @@ export function ExamsView() {
                       )}
                     </CardContent>
                   </Card>
-                  </motion.div>
+                  </Tilt3D>
                   </StaggerItem>
                 );
               })}

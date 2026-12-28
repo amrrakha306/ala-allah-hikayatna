@@ -18,6 +18,7 @@ import { EmptyState } from "@/components/app/shared/empty-state";
 import { PageHeading } from "@/components/app/shared/page-heading";
 import { formatArabicDate } from "@/components/app/shared/format";
 import { ContentViewer } from "@/components/app/shared/pdf-viewer";
+import { Reveal3D, Tilt3D } from "@/components/app/three-d";
 import { categoryLabel, type MaterialKind } from "@/lib/materials";
 import type { LectureItem } from "@/lib/types";
 import {
@@ -205,14 +206,9 @@ export function LibraryView({
             </h2>
             <div className="grid gap-3 lg:grid-cols-2">
               {items.map((item, i) => (
-                <motion.div
-                  key={item.id}
-                  initial={{ opacity: 0, y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  whileHover={{ y: -3 }}
-                  transition={{ duration: 0.3, delay: Math.min(i * 0.06, 0.3) }}
-                >
-                  <Card className="shine h-full border-border/70 shadow-sm">
+                <Reveal3D key={item.id} delay={Math.min(i * 70, 280)} className="h-full">
+                  <Tilt3D className="h-full rounded-[24px]" max={7}>
+                  <Card className="card-3d shine h-full border-0 shadow-none">
                     <CardContent className="flex h-full flex-col gap-3 p-4 sm:p-5">
                       <div className="flex items-start justify-between gap-2">
                         <div className="space-y-1">
@@ -221,7 +217,7 @@ export function LibraryView({
                             <p className="line-clamp-2 text-sm text-muted-foreground">{item.description}</p>
                           )}
                         </div>
-                        <span className="shrink-0 rounded-lg bg-primary/10 px-2 py-1 text-[11px] font-bold text-primary">
+                        <span className="shrink-0 rounded-lg bg-[#B4762A]/12 px-2 py-1 text-[11px] font-black text-[#9A611F] shadow-[inset_0_1px_0_rgba(255,255,255,0.5)] dark:bg-[#EBC68C]/15 dark:text-[#EBC68C]">
                           {categoryLabel(item.scope, item.kind)}
                         </span>
                       </div>
@@ -254,7 +250,8 @@ export function LibraryView({
                       </div>
                     </CardContent>
                   </Card>
-                </motion.div>
+                  </Tilt3D>
+                </Reveal3D>
               ))}
             </div>
           </section>

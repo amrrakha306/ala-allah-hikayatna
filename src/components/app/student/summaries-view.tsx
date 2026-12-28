@@ -18,6 +18,7 @@ import { PageHeading } from "@/components/app/shared/page-heading";
 import { useRouter } from "@/components/app/router";
 import { useAuth } from "@/components/app/providers";
 import { ContentViewer } from "@/components/app/shared/pdf-viewer";
+import { Reveal3D, Tilt3D } from "@/components/app/three-d";
 import type { SummaryItem } from "@/lib/types";
 import {
   CatalogToolbar,
@@ -120,14 +121,9 @@ export function SummariesView() {
             </h2>
             <div className="grid gap-3 lg:grid-cols-2">
               {subjectSummaries.map((summary, i) => (
-                <motion.div
-                  key={summary.id}
-                  initial={{ opacity: 0, y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  whileHover={{ y: -3 }}
-                  transition={{ duration: 0.3, delay: Math.min(i * 0.06, 0.3) }}
-                >
-                  <Card className="shine h-full border-border/70 shadow-sm">
+                <Reveal3D key={summary.id} delay={Math.min(i * 70, 280)} className="h-full">
+                  <Tilt3D className="h-full rounded-[24px]" max={7}>
+                  <Card className="card-3d shine h-full border-0 shadow-none">
                     <CardContent className="flex h-full flex-col gap-3 p-4 sm:p-5">
                       <div className="space-y-1">
                         <h3 className="font-black leading-snug">{summary.title}</h3>
@@ -151,7 +147,8 @@ export function SummariesView() {
                       </div>
                     </CardContent>
                   </Card>
-                </motion.div>
+                  </Tilt3D>
+                </Reveal3D>
               ))}
             </div>
           </section>

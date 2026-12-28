@@ -25,6 +25,7 @@ import {
 import { APP_NAME, Logo } from "@/components/app/app-shell";
 import { EASE_SOFT, Float } from "@/components/app/motion";
 import { CatFace, type CatMood } from "@/components/app/cat-face";
+import { Ring3D, Orb3D, Cube3D, OrbitDots, MASCOT_IMG } from "@/components/app/three-d";
 import { useAuth } from "@/components/app/providers";
 import { useRouter } from "@/components/app/router";
 import { useToast } from "@/hooks/use-toast";
@@ -186,10 +187,13 @@ export function AuthView() {
         className="relative overflow-hidden flex flex-col px-5 pb-10 pt-5 sm:px-8 lg:min-h-screen lg:justify-center lg:py-10"
         style={{ ["--field-bg" as string]: "#F7F2EA" }}
       >
-        {/* هالات سائلة ناعمة خلف المحتوى */}
+        {/* هالات سائلة ناعمة + أشكال 3D خلف المحتوى */}
         <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
           <span className="liquid-blob absolute -top-32 -end-24 h-[420px] w-[420px] bg-[#B4762A]/[0.07] blur-3xl" />
           <span className="liquid-blob liquid-blob-slow absolute -bottom-32 -start-28 h-[380px] w-[380px] bg-[#6B5642]/[0.06] blur-3xl" />
+          <Ring3D className="absolute -top-6 -start-10 h-36 w-36 border-[#B4762A]/40 opacity-50 [animation-duration:16s]" />
+          <Orb3D className="td-float absolute bottom-[18%] end-[6%] h-10 w-10 opacity-60 [animation-delay:-2s]" />
+          <Cube3D className="td-float-slow absolute start-[5%] top-[42%] opacity-40 [--cube:34px]" />
         </div>
         {/* اللوجو + رجوع */}
         <div className="relative mx-auto flex w-full max-w-[380px] items-center justify-between">
@@ -216,11 +220,12 @@ export function AuthView() {
 
         <div className="stagger-children mx-auto mt-8 w-full max-w-[380px]">
           {/* القطة 120px فوق الفورم — بهالة دافية وراها */}
-          <div className="relative mb-3 flex justify-center">
+          <div className="relative mb-3 flex justify-center" style={{ perspective: 800 }}>
             <span
               aria-hidden
               className="pointer-events-none absolute -top-8 h-[176px] w-[210px] bg-[radial-gradient(closest-side,rgba(180,118,42,0.16),rgba(180,118,42,0.05)_55%,transparent)]"
             />
+            <Ring3D className="pointer-events-none absolute -bottom-2 h-[130px] w-[170px] border-[#B4762A]/35 opacity-50" />
             <Float amount={5} duration={6}>
               <CatFace
                 state={catMood}
@@ -410,7 +415,7 @@ export function AuthView() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.4, ease: "easeOut" }}
-        className="relative order-first mx-3 mb-5 h-[180px] overflow-hidden rounded-[24px] bg-[#2A211B] px-5 py-4 text-[#F7F2EA] sm:mx-4 lg:m-4 lg:ms-0 lg:h-auto lg:min-h-[calc(100vh-2rem)] lg:px-10 lg:py-12"
+        className="relative order-first mx-3 mb-5 h-[196px] overflow-hidden rounded-[24px] border border-white/10 bg-[#2A211B] px-5 py-5 text-[#F7F2EA] sm:mx-4 lg:m-4 lg:ms-0 lg:h-auto lg:min-h-[calc(100vh-2rem)] lg:px-10 lg:py-12"
         aria-label="عن المنصة"
       >
         <div
@@ -422,13 +427,31 @@ export function AuthView() {
           aria-hidden
         />
         {/* هالات بتطفو جوه البانل */}
-        <span aria-hidden className="animate-drift pointer-events-none absolute -top-16 end-0 h-52 w-52 rounded-full bg-[#B4762A]/25 blur-3xl" />
-        <span aria-hidden className="animate-drift-slow pointer-events-none absolute -bottom-20 start-0 h-64 w-64 rounded-full bg-[#6B5642]/40 blur-3xl" />
+        <span aria-hidden className="animate-drift pointer-events-none absolute -top-16 end-0 h-52 w-52 rounded-full bg-[#EBC68C]/25 blur-3xl" />
+        <span aria-hidden className="animate-drift-slow pointer-events-none absolute -bottom-20 start-0 h-64 w-64 rounded-full bg-[#B4762A]/35 blur-3xl" />
+        {/* أشكال 3D جوّه البانل الغامق */}
+        <span aria-hidden className="stage-floor !opacity-50" />
+        <Ring3D className="pointer-events-none absolute -end-8 top-6 h-36 w-36 opacity-50 lg:top-10 lg:h-52 lg:w-52" />
+        <Orb3D className="td-float pointer-events-none absolute start-[8%] top-[14%] h-7 w-7 opacity-80 lg:h-10 lg:w-10" />
+        <Cube3D className="td-float-slow pointer-events-none absolute bottom-[10%] end-[10%] opacity-55 [--cube:30px] lg:[--cube:44px]" />
         <div className="relative mx-auto flex h-full w-full max-w-[420px] items-center gap-4 lg:h-auto lg:flex-col lg:gap-8 lg:text-center">
-          <CatFace
-            state="idle"
-            className="h-[92px] w-[112px] shrink-0 sm:h-[112px] sm:w-[136px] lg:h-[220px] lg:w-[260px]"
-          />
+          <div className="stage-near relative shrink-0" style={{ perspective: 900 }}>
+            <OrbitDots className="-inset-3 opacity-80" />
+            <div className="mascot-frame relative max-lg:[animation:none]">
+              <div className="card-3d card-3d-ring relative !rounded-[1.6rem] !border-white/15 !p-1.5 lg:!rounded-[2rem] lg:!p-2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={MASCOT_IMG}
+                  alt="قطة المجموعة شايلة لافتة «تسقط الدراسة»"
+                  width={469}
+                  height={469}
+                  draggable={false}
+                  className="h-[88px] w-[88px] select-none rounded-[1.2rem] object-cover sm:h-[104px] sm:w-[104px] lg:h-[190px] lg:w-[210px] lg:rounded-[1.5rem]"
+                />
+                <span aria-hidden className="mascot-shine rounded-[1.5rem]" />
+              </div>
+            </div>
+          </div>
           <div className="min-w-0 lg:space-y-8">
             <p className="font-display-ar text-[16px] leading-snug text-[#F7F2EA] sm:text-[18px] lg:text-[28px]">
               مذاكرة جماعية على أصولها — امتحانات، محاضرات، وملخصات في مكان واحد.

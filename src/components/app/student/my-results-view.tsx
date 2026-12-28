@@ -15,6 +15,7 @@ import type { AttemptSummary } from "@/lib/types";
 import { EmptyState } from "@/components/app/shared/empty-state";
 import { PageHeading } from "@/components/app/shared/page-heading";
 import { CountUp, EASE_SOFT } from "@/components/app/motion";
+import { Tilt3D } from "@/components/app/three-d";
 
 async function fetchMyAttempts(): Promise<AttemptSummary[]> {
   const res = await fetch("/api/my/attempts");
@@ -46,15 +47,17 @@ export function MyResultsView() {
           {attempts.map((a, i) => (
             <motion.div
               key={a.id}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.42, delay: Math.min(i * 0.06, 0.32), ease: EASE_SOFT }}
-              whileHover={{ y: -3 }}
+              initial={{ opacity: 0, y: 22, rotateX: 14 }}
+              animate={{ opacity: 1, y: 0, rotateX: 0 }}
+              transition={{ duration: 0.45, delay: Math.min(i * 0.06, 0.32), ease: EASE_SOFT }}
+              style={{ transformPerspective: 900 }}
             >
-            <Card
-              className="shine cursor-pointer border-border/70 shadow-sm"
+            <Tilt3D
+              className="rounded-[24px]"
+              max={6}
               onClick={() => a.status !== "IN_PROGRESS" && navigate(`/result/${a.id}`)}
             >
+            <Card className="card-3d shine cursor-pointer border-0 shadow-none">
               <CardContent className="space-y-3 p-4 sm:p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
@@ -93,6 +96,7 @@ export function MyResultsView() {
                 </div>
               </CardContent>
             </Card>
+            </Tilt3D>
             </motion.div>
           ))}
         </div>

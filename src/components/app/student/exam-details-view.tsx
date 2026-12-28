@@ -21,6 +21,7 @@ import { useRouter } from "@/components/app/router";
 import { useAuth } from "@/components/app/providers";
 import { AttemptStatusBadge, formatArabicDate, percentageColor } from "@/components/app/shared/format";
 import { fetchExamDetailsData } from "@/lib/demo-data";
+import { Reveal3D } from "@/components/app/three-d";
 
 export function ExamDetailsView({ examId }: { examId: string }) {
   const { navigate, back } = useRouter();
@@ -104,6 +105,7 @@ export function ExamDetailsView({ examId }: { examId: string }) {
         <p className="text-sm font-bold text-muted-foreground">{exam.subject}</p>
       </div>
 
+      <Reveal3D>
       <Card className="liquid-card-soft relative border-0 shadow-md">
         <CardContent className="space-y-5 p-5 sm:p-7">
           <div className="space-y-2 text-center">
@@ -121,9 +123,14 @@ export function ExamDetailsView({ examId }: { examId: string }) {
             ].map((item) => {
               const Icon = item.icon;
               return (
-                <div key={item.label} className="flex flex-col items-center gap-1 rounded-2xl bg-muted/60 p-3 text-center">
-                  <Icon className="h-5 w-5 text-primary" />
-                  <span className="text-lg font-black">{item.value}</span>
+                <div
+                  key={item.label}
+                  className="td-lift flex flex-col items-center gap-1 rounded-2xl border border-border/60 bg-card/70 p-3 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_10px_18px_-14px_rgba(42,33,27,0.45)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_10px_18px_-12px_rgba(0,0,0,0.7)]"
+                >
+                  <span className="icon-3d h-9 w-9 !rounded-xl">
+                    <Icon className="h-4.5 w-4.5" style={{ width: 18, height: 18 }} />
+                  </span>
+                  <span className="mt-1 text-lg font-black">{item.value}</span>
                   <span className="text-xs font-bold text-muted-foreground">{item.label}</span>
                 </div>
               );
@@ -187,6 +194,7 @@ export function ExamDetailsView({ examId }: { examId: string }) {
           </p>
         </CardContent>
       </Card>
+      </Reveal3D>
 
       {/* محاولاتي */}
       {attempts.length > 0 && (
